@@ -39,7 +39,7 @@ export default function AnggaranPage() {
             <div className="flex items-center gap-1.5 rounded-2xl border border-white/60 bg-white/70 p-1.5 shadow-glass backdrop-blur-xl">
               <button
                 onClick={() => setActiveTab("anggaran")}
-                className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
+                className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${
                   activeTab === "anggaran"
                     ? "bg-primary text-white shadow-glass"
                     : "text-ink/70 hover:bg-black/5 hover:text-ink"
@@ -51,7 +51,7 @@ export default function AnggaranPage() {
 
               <button
                 onClick={() => setActiveTab("tabungan")}
-                className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
+                className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${
                   activeTab === "tabungan"
                     ? "bg-primary text-white shadow-glass"
                     : "text-ink/70 hover:bg-black/5 hover:text-ink"
@@ -63,7 +63,7 @@ export default function AnggaranPage() {
 
               <button
                 onClick={() => setActiveTab("perbandingan")}
-                className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
+                className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${
                   activeTab === "perbandingan"
                     ? "bg-primary text-white shadow-glass"
                     : "text-ink/70 hover:bg-black/5 hover:text-ink"

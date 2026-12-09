@@ -3,16 +3,12 @@ import "./globals.css";
 import { AppShell } from "@/components/layout/AppShell";
 
 /*
-  Tipografi global: Manrope (UI/heading) + Inter (angka/tabel/data).
-  Didefinisikan lewat @font-face self-host di globals.css (bukan di sini).
-
-  CATATAN PENTING (kenapa tidak pakai next/font/google):
-  Build Vercel gagal dengan `TypeError: Cannot read properties of null
-  (reading '1')` di @next/font/dist/google/loader.js — bug internal loader
-  next/font pada Next 14.2.5 ketika fetch metadata Google Fonts gagal/
-  terblokir di environment CI Vercel. Solusi paling andal: self-host file
-  WOFF2 di /public/fonts + @font-face lokal (tanpa network saat build,
-  jadi tidak mungkin error lagi).
+  Tipografi global: Lora (heading/brand, serif) + IBM Plex Sans (body/UI/angka).
+  Di-load langsung dari Google Fonts lewat stylesheet <link> di bawah —
+  fetchen terjadi saat runtime browser, jadi tidak memakai loader
+  next/font/google yang bermasalah di CI Vercel (Next 14.2.5).
+  Token CSS-nya ada di src/app/globals.css (:root --font-heading/--font-body/
+  --font-numbers); utilitas .font-data memberi tabular-nums pada angka.
 */
 
 export const metadata: Metadata = {
@@ -29,6 +25,16 @@ export default function RootLayout({
   return (
     <html lang="id">
       <body className="font-sans text-ink antialiased">
+        {/* Google Fonts: Lora (heading 500/600/700) + IBM Plex Sans (400/500/600/700).
+            Preconnect mempercepat fetch; stylesheet dimuat saat runtime. */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* Root layout: stylesheet applies ke seluruh rute (bukan per-halaman). */}
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap"
+        />
         {/* AppShell: hydrate store localStorage + sidebar + modal transaksi global */}
         <AppShell>{children}</AppShell>
       </body>

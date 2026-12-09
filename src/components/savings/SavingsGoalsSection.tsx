@@ -65,7 +65,7 @@ export function SavingsGoalsSection() {
             </span>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-lg font-bold text-ink">Tabungan & Target Tujuan</h3>
+                <h3 className="text-lg font-semibold text-ink">Tabungan & Target Tujuan</h3>
                 <Badge className="bg-income/15 text-income font-bold text-xs">
                   {activeCount} Aktif · {completedCount} Selesai
                 </Badge>
@@ -87,7 +87,7 @@ export function SavingsGoalsSection() {
             <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-ink">
               Total Target Impian
             </p>
-            <p className="mt-1 text-base sm:text-lg font-extrabold text-ink font-data">
+            <p className="mt-1 text-base sm:text-lg font-bold text-ink font-data">
               {<PrivacyNumber value={totalTarget} />}
             </p>
             <p className="text-[10px] text-muted-ink mt-0.5">{goals.length} target terdaftar</p>
@@ -97,7 +97,7 @@ export function SavingsGoalsSection() {
             <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-ink">
               Total Terkumpul
             </p>
-            <p className="mt-1 text-base sm:text-lg font-extrabold text-income font-data">
+            <p className="mt-1 text-base sm:text-lg font-bold text-income font-data">
               {<PrivacyNumber value={totalCollected} />}
             </p>
             <p className="text-[10px] text-muted-ink mt-0.5">Dana yang sudah disisihkan</p>
@@ -107,7 +107,7 @@ export function SavingsGoalsSection() {
             <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-ink">
               Sisa yang Dibutuhkan
             </p>
-            <p className="mt-1 text-base sm:text-lg font-extrabold text-primary font-data">
+            <p className="mt-1 text-base sm:text-lg font-bold text-primary font-data">
               {<PrivacyNumber value={totalRemaining} />}
             </p>
             <p className="text-[10px] text-muted-ink mt-0.5">Untuk mencapai 100% target</p>
@@ -143,7 +143,7 @@ export function SavingsGoalsSection() {
           <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-primary/10 text-primary mb-3">
             <Target size={24} />
           </div>
-          <h4 className="text-base font-bold text-ink">Belum ada target tabungan</h4>
+          <h4 className="text-base font-medium text-ink">Belum ada target tabungan</h4>
           <p className="text-xs text-muted-ink max-w-sm mx-auto mt-1 mb-4">
             Mulai rencanakan target keuangan Anda hari ini — dana darurat, liburan, pembelian gadget, atau impian lainnya.
           </p>
@@ -172,7 +172,7 @@ export function SavingsGoalsSection() {
                       </span>
                       <div>
                         <div className="flex items-center gap-2">
-                          <h4 className="text-base font-bold text-ink truncate max-w-[180px] sm:max-w-[240px]">
+                          <h4 className="text-base font-medium text-ink truncate max-w-[180px] sm:max-w-[240px]">
                             {goal.name}
                           </h4>
                           {isCompleted ? (
@@ -239,7 +239,7 @@ export function SavingsGoalsSection() {
                       <span className="text-[11px] font-semibold text-muted-ink">
                         Kemajuan Tabungan
                       </span>
-                      <span className="font-data font-extrabold text-sm" style={{ color: themeColor }}>
+                      <span className="font-data font-bold text-sm" style={{ color: themeColor }}>
                         {progressPercentage.toFixed(1)}%
                       </span>
                     </div>

@@ -33,7 +33,7 @@ export function PrivacyNumber({
   if (isPrivacyMode) {
     return (
       <span
-        className={cn("inline-block tabular-nums transition-opacity duration-200", className)}
+        className={cn("inline-block font-data tabular-nums transition-opacity duration-200", className)}
         style={{ minWidth: `${prefix.length + 6}ch` }}
         aria-label="Angka disembunyikan"
       >
@@ -44,7 +44,7 @@ export function PrivacyNumber({
 
   return (
     <span
-      className={cn("inline-block tabular-nums transition-opacity duration-200", className)}
+      className={cn("inline-block font-data tabular-nums transition-opacity duration-200", className)}
       style={{ minWidth: `${Math.min(display.length, 12)}ch` }}
     >
       {display}

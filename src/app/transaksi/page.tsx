@@ -153,7 +153,7 @@ export default function TransaksiPage() {
                   key={value}
                   onClick={() => setTypeFilter(value)}
                   className={cn(
-                    "rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors",
+                    "rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
                     typeFilter === value
                       ? value === "income"
                         ? "bg-income text-white"
@@ -281,7 +281,7 @@ export default function TransaksiPage() {
                       onClick={() => gotoPage(p)}
                       aria-current={p === safePage ? "page" : undefined}
                       className={cn(
-                        "glass-pill grid h-8 min-w-8 place-items-center rounded-full px-2 text-xs font-bold transition-colors",
+                        "glass-pill grid h-8 min-w-8 place-items-center rounded-full px-2 text-xs font-semibold transition-colors",
                         p === safePage
                           ? "bg-primary text-white"
                           : "bg-white/70 text-ink/70 hover:bg-white/90"

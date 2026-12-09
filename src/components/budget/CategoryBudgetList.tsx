@@ -82,7 +82,7 @@ export function CategoryBudgetList({ month }: CategoryBudgetListProps) {
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between border-b border-black/5 pb-4">
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-lg font-bold text-ink">Ringkasan Anggaran Bulanan</h3>
+              <h3 className="text-lg font-semibold text-ink">Ringkasan Anggaran Bulanan</h3>
               <Badge className="bg-primary/10 text-primary font-semibold text-xs">
                 {monthLabel}
               </Badge>
@@ -103,7 +103,7 @@ export function CategoryBudgetList({ month }: CategoryBudgetListProps) {
             <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-ink">
               Total Anggaran
             </p>
-            <p className="mt-1 text-base sm:text-lg font-extrabold text-ink font-data">
+            <p className="mt-1 text-base sm:text-lg font-bold text-ink font-data">
               {<PrivacyNumber value={totalBudget} />}
             </p>
             <p className="text-[10px] text-muted-ink mt-0.5">Batas yang ditetapkan</p>
@@ -113,7 +113,7 @@ export function CategoryBudgetList({ month }: CategoryBudgetListProps) {
             <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-ink">
               Total Terpakai
             </p>
-            <p className="mt-1 text-base sm:text-lg font-extrabold text-expense font-data">
+            <p className="mt-1 text-base sm:text-lg font-bold text-expense font-data">
               {<PrivacyNumber value={totalSpent} />}
             </p>
             <p className="text-[10px] text-muted-ink mt-0.5">Pengeluaran bulan ini</p>
@@ -124,7 +124,7 @@ export function CategoryBudgetList({ month }: CategoryBudgetListProps) {
               Sisa Anggaran
             </p>
             <p
-              className={`mt-1 text-base sm:text-lg font-extrabold font-data ${
+              className={`mt-1 text-base sm:text-lg font-bold font-data ${
                 totalRemaining < 0 ? "text-expense" : "text-income"
               }`}
             >
@@ -181,7 +181,7 @@ export function CategoryBudgetList({ month }: CategoryBudgetListProps) {
       <Card>
         <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h3 className="text-base font-bold text-ink">Daftar Anggaran per Kategori</h3>
+            <h3 className="text-base font-semibold text-ink">Daftar Anggaran per Kategori</h3>
             <p className="text-xs text-muted-ink">
               Pantau batas nominal, pemakaian riil, dan sisa per kategori pengeluaran
             </p>
@@ -222,7 +222,7 @@ export function CategoryBudgetList({ month }: CategoryBudgetListProps) {
                     </span>
                     <div>
                       <div className="flex items-center gap-2">
-                        <h4 className="text-sm font-bold text-ink">{item.categoryLabel}</h4>
+                        <h4 className="text-sm font-medium text-ink">{item.categoryLabel}</h4>
                         {hasBudget ? (
                           getStatusBadge(item.status, item.usagePercentage)
                         ) : (
@@ -247,7 +247,7 @@ export function CategoryBudgetList({ month }: CategoryBudgetListProps) {
                             <span className="text-muted-ink mx-1">/</span>
                             <span
                               className={`font-data ${
-                                isOverBudget ? "text-expense font-extrabold" : "text-income"
+                                isOverBudget ? "text-expense font-bold" : "text-income"
                               }`}
                             >
                               {isOverBudget

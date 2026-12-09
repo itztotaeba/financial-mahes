@@ -90,7 +90,7 @@ export default function LoginPage() {
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-primary/10">
             <CloudUpload size={26} className="text-primary" />
           </span>
-          <h1 className="mt-4 text-lg font-extrabold text-ink">Punya catatan offline?</h1>
+          <h1 className="mt-4 text-lg font-bold text-ink">Punya catatan offline?</h1>
           <p className="mt-1 text-sm text-muted-ink">
             Ada <b>{localCount}</b> transaksi yang dicatat sebelum login dan belum tersimpan di
             cloud. Kirim sekarang agar aman tersinkron?
@@ -135,7 +135,7 @@ export default function LoginPage() {
               <Wallet size={22} />
             </span>
             <div>
-              <h1 className="text-lg font-extrabold text-ink">Login / Sync ke Cloud</h1>
+              <h1 className="text-lg font-bold text-ink">Login / Sync ke Cloud</h1>
               <p className="text-xs text-muted-ink">
                 Opsional — aplikasi tetap penuh fungsi tanpa akun.
               </p>

@@ -22,7 +22,7 @@ export function CategoryPie({ data }: { data: CategorySlice[] }) {
   return (
     <Card className="h-full">
       <div className="mb-2">
-        <h2 className="text-base font-bold text-ink">Wawasan Perilaku</h2>
+        <h2 className="text-base font-semibold text-ink">Wawasan Perilaku</h2>
         <p className="text-xs text-muted-ink">Distribusi pengeluaran per kategori</p>
       </div>
 
@@ -61,7 +61,7 @@ export function CategoryPie({ data }: { data: CategorySlice[] }) {
           <div className="pointer-events-none absolute inset-0 grid place-items-center">
             <div className="text-center">
               <p className="text-[10px] uppercase tracking-wide text-muted-ink">Total</p>
-              <p className="font-data max-w-[90px] truncate text-sm font-extrabold text-ink">
+              <p className="font-data max-w-[90px] truncate text-sm font-bold text-ink">
                 <PrivacyNumber value={chartData.reduce((a, b) => a + b.value, 0)} />
               </p>
             </div>

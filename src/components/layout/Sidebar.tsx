@@ -53,7 +53,7 @@ function Brand() {
         <Wallet size={20} strokeWidth={2.4} />
       </div>
       <div>
-        <p className="text-base font-extrabold leading-tight tracking-tight text-ink">Financial Mahes</p>
+        <p className="brand text-base font-bold leading-tight text-ink">Financial Mahes</p>
         <p className="text-xs font-medium text-muted-ink">Uangmu, ada di genggaman.</p>
       </div>
     </div>

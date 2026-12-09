@@ -96,7 +96,7 @@ export default function LaporanPage() {
 
           {/* Tren bulanan */}
           <Card>
-            <h2 className="text-base font-bold text-ink">Tren Bulanan</h2>
+            <h2 className="text-base font-semibold text-ink">Tren Bulanan</h2>
             <p className="mb-4 text-xs text-muted-ink">Pemasukan vs pengeluaran per bulan</p>
             <div className="h-64 w-full sm:h-80">
               <ResponsiveContainer width="100%" height="100%">
@@ -134,7 +134,7 @@ export default function LaporanPage() {
 
           {/* Tabel rekap kategori */}
           <Card>
-            <h2 className="mb-1 text-base font-bold text-ink">Rekap per Kategori</h2>
+            <h2 className="mb-1 text-base font-semibold text-ink">Rekap per Kategori</h2>
             <p className="mb-4 text-xs text-muted-ink">Total nominal sepanjang periode tercatat</p>
 
             <div className="overflow-x-auto">

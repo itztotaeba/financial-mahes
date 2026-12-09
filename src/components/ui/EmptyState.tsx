@@ -38,7 +38,7 @@ export function EmptyState({
       <span className="grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-[#2141E0]/10 via-[#C8ACC0]/25 to-[#4FB279]/15 text-3xl ring-1 ring-black/5">
         {icon}
       </span>
-      <h3 className="mt-4 text-base font-extrabold tracking-tight text-ink">{title}</h3>
+      <h3 className="mt-4 text-base font-semibold text-ink">{title}</h3>
       <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-muted-ink">{description}</p>
       {actionLabel && onAction && (
         <Button onClick={onAction} className="mt-5 px-5">

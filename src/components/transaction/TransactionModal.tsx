@@ -103,7 +103,7 @@ export function TransactionModal({ open, editing, onClose }: Props) {
           <X size={16} />
         </button>
 
-        <h2 className="text-lg font-extrabold text-ink">
+        <h2 className="text-lg font-semibold text-ink">
           {editing ? "Edit Transaksi" : "Tambah Transaksi"}
         </h2>
         <p className="mb-5 mt-0.5 text-xs text-muted-ink">
@@ -119,7 +119,7 @@ export function TransactionModal({ open, editing, onClose }: Props) {
                 type="button"
                 onClick={() => switchType(t)}
                 className={cn(
-                  "rounded-lg py-2.5 text-sm font-bold transition-all",
+                  "rounded-lg py-2.5 text-sm font-semibold transition-all",
                   type === t
                     ? t === "income"
                       ? "bg-income text-white shadow"

@@ -26,7 +26,7 @@ export function BudgetSavingsWidget() {
                 <PieChart size={18} />
               </span>
               <div>
-                <h3 className="text-sm font-bold text-ink">Anggaran Kategori</h3>
+                <h3 className="text-sm font-semibold text-ink">Anggaran Kategori</h3>
                 <p className="text-[11px] text-muted-ink">{monthLabel}</p>
               </div>
             </div>
@@ -100,7 +100,7 @@ export function BudgetSavingsWidget() {
                 <Target size={18} />
               </span>
               <div>
-                <h3 className="text-sm font-bold text-ink">Target Tabungan</h3>
+                <h3 className="text-sm font-semibold text-ink">Target Tabungan</h3>
                 <p className="text-[11px] text-muted-ink">{activeCount} target aktif</p>
               </div>
             </div>

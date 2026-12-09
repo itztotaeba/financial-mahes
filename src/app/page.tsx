@@ -52,7 +52,7 @@ export default function DashboardPage() {
             <Card className="border-white/50 bg-gradient-to-r from-primary/[0.10] via-lilac/[0.18] to-income/[0.10]">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
-                  <h2 className="text-lg font-extrabold tracking-tight text-ink sm:text-xl">
+                  <h2 className="text-lg font-semibold text-ink sm:text-xl">
                     {userId ? `Halo, ${email?.split("@")[0]}!` : "Selamat datang di Financial Mahes"}
                   </h2>
                   <p className="mt-1 max-w-xl text-sm leading-relaxed text-ink/70">
@@ -96,7 +96,7 @@ export default function DashboardPage() {
           <Card>
             <div className="mb-3 flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-bold text-ink">Transaksi Terakhir</h2>
+                <h2 className="text-base font-semibold text-ink">Transaksi Terakhir</h2>
                 <p className="text-xs text-muted-ink">7 aktivitas terbaru</p>
               </div>
               <div className="flex items-center gap-2">

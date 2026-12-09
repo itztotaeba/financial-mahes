@@ -8,14 +8,16 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      /** Tipografi dua-font (refactor):
-       *  - font-ui   → Manrope (heading, UI umum, tombol, navigasi) = default global
-       *  - font-data → Inter   (tabel, currency, persentase, data mentah;
-       *                tabular-nums otomatis via utilitas .font-data di globals.css) */
+      /** Tipografi dua-font (sistem Financial Mahes):
+       *  - font-heading / Lora  → heading, judul halaman, brand (serif hangat)
+       *  - font-body    / IBM Plex Sans → paragraf, UI, tombol, navigasi
+       *  - font-data    / IBM Plex Sans → angka, tabel, currency (tabular-nums)
+       *  Variabel CSS didefinisikan di src/app/globals.css (:root). */
       fontFamily: {
-        sans: ["var(--font-ui)"], // fallback agar class `font-sans` tetap konsisten
-        ui: ["var(--font-ui)"],
-        data: ["var(--font-data)"],
+        sans: ["var(--font-body)", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        ui: ["var(--font-body)", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        heading: ["var(--font-heading)", "Georgia", "Times New Roman", "serif"],
+        data: ["var(--font-numbers)", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
       },
       /** Palet warna resmi Financial Mahes. */
       colors: {

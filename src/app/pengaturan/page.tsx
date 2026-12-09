@@ -81,7 +81,7 @@ export default function PengaturanPage() {
                 <Database size={18} className="text-[#8f6f87]" />
               </span>
               <div className="min-w-0 flex-1">
-                <h2 className="text-sm font-bold text-ink">Penyimpanan Lokal</h2>
+                <h2 className="text-sm font-semibold text-ink">Penyimpanan Lokal</h2>
                 <p className="mt-0.5 text-xs text-muted-ink">
                   <span className="font-data">{transactions.length}</span> transaksi tersimpan di
                   browser · total{" "}
@@ -110,7 +110,7 @@ export default function PengaturanPage() {
                 )}
               </span>
               <div className="min-w-0 flex-1">
-                <h2 className="text-sm font-bold text-ink">
+                <h2 className="text-sm font-semibold text-ink">
                   {userId ? `Login sebagai ${email}` : "Belum login"}
                 </h2>
                 <p className="mt-0.5 text-xs text-muted-ink">

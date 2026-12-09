@@ -111,7 +111,7 @@ export function SavingsGoalModal({
               <Target size={20} />
             </span>
             <div>
-              <h3 className="text-lg font-bold text-ink">
+              <h3 className="text-lg font-semibold text-ink">
                 {goalToEdit ? "Ubah Target Tabungan" : "Buat Target Tabungan Baru"}
               </h3>
               <p className="text-xs text-muted-ink">

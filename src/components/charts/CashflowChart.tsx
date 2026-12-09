@@ -29,7 +29,7 @@ export function CashflowChart({ data }: { data: DayPoint[] }) {
     <Card className="h-full">
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <h2 className="text-base font-bold text-ink">Arus Kas</h2>
+          <h2 className="text-base font-semibold text-ink">Arus Kas</h2>
           <p className="text-xs text-muted-ink">Tren harian · 30 hari terakhir</p>
         </div>
         <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">

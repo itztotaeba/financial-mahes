@@ -81,7 +81,7 @@ export function BudgetModal({
               <Icon size={20} />
             </span>
             <div>
-              <h3 className="text-lg font-bold text-ink">Batas Anggaran Bulanan</h3>
+              <h3 className="text-lg font-semibold text-ink">Batas Anggaran Bulanan</h3>
               <p className="text-xs text-muted-ink">
                 {month ? `Bulan ${month}` : "Anggaran standar setiap bulan"}
               </p>

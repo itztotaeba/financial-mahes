@@ -25,8 +25,8 @@ export function RedFlagAlert({ summary }: { summary: Summary }) {
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-bold text-expense">Red Flag! Pengeluaran terlalu tinggi</h2>
-              <span className="rounded-full bg-expense px-2.5 py-0.5 text-xs font-bold text-white">
+              <h2 className="text-base font-semibold text-expense">Red Flag! Pengeluaran terlalu tinggi</h2>
+              <span className="rounded-full bg-expense px-2.5 py-0.5 text-xs font-semibold font-data text-white tabular-nums">
                 {burnPct} dari pemasukan
               </span>
             </div>
@@ -50,8 +50,8 @@ export function RedFlagAlert({ summary }: { summary: Summary }) {
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-bold text-income">Kondisi keuangan sehat</h2>
-            <span className="text-xs font-semibold text-muted-ink">
+            <h2 className="text-sm font-semibold text-income">Kondisi keuangan sehat</h2>
+            <span className="text-xs font-semibold text-muted-ink font-data tabular-nums">
               Rasio bakar bulan ini: {burnPct}
             </span>
           </div>

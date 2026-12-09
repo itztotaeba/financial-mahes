@@ -90,7 +90,7 @@ export function PeriodComparison({ initialMonth }: PeriodComparisonProps) {
     // Pengeluaran naik -> MERAH (pemborosan)
     if (diff > 0) {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-expense/15 px-2 py-0.5 text-xs font-bold text-expense">
+        <span className="inline-flex items-center gap-1 rounded-full bg-expense/15 px-2 py-0.5 text-xs font-semibold text-expense">
           <ArrowUpRight size={13} />
           +{isPrivacyMode ? "•••••" : formatIDR(diff)} (+{pct.toFixed(1)}%)
         </span>
@@ -98,7 +98,7 @@ export function PeriodComparison({ initialMonth }: PeriodComparisonProps) {
     }
     // Pengeluaran turun -> HIJAU (penghematan)
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-income/15 px-2 py-0.5 text-xs font-bold text-income">
+      <span className="inline-flex items-center gap-1 rounded-full bg-income/15 px-2 py-0.5 text-xs font-semibold text-income">
         <ArrowDownRight size={13} />
         {isPrivacyMode ? "•••••" : formatIDR(diff)} ({pct.toFixed(1)}%)
       </span>
@@ -116,7 +116,7 @@ export function PeriodComparison({ initialMonth }: PeriodComparisonProps) {
     // Pemasukan naik -> HIJAU
     if (diff > 0) {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-income/15 px-2 py-0.5 text-xs font-bold text-income">
+        <span className="inline-flex items-center gap-1 rounded-full bg-income/15 px-2 py-0.5 text-xs font-semibold text-income">
           <ArrowUpRight size={13} />
           +{isPrivacyMode ? "•••••" : formatIDR(diff)} (+{pct.toFixed(1)}%)
         </span>
@@ -124,7 +124,7 @@ export function PeriodComparison({ initialMonth }: PeriodComparisonProps) {
     }
     // Pemasukan turun -> MERAH
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-expense/15 px-2 py-0.5 text-xs font-bold text-expense">
+      <span className="inline-flex items-center gap-1 rounded-full bg-expense/15 px-2 py-0.5 text-xs font-semibold text-expense">
         <ArrowDownRight size={13} />
         {isPrivacyMode ? "•••••" : formatIDR(diff)} ({pct.toFixed(1)}%)
       </span>
@@ -143,14 +143,14 @@ export function PeriodComparison({ initialMonth }: PeriodComparisonProps) {
     const pct = pastNet !== 0 ? (diff / Math.abs(pastNet)) * 100 : diff > 0 ? 100 : -100;
     if (diff > 0) {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-income/15 px-2 py-0.5 text-xs font-bold text-income">
+        <span className="inline-flex items-center gap-1 rounded-full bg-income/15 px-2 py-0.5 text-xs font-semibold text-income">
           <ArrowUpRight size={13} />
           +{isPrivacyMode ? "•••••" : formatIDR(diff)} (+{pct.toFixed(1)}%)
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-expense/15 px-2 py-0.5 text-xs font-bold text-expense">
+      <span className="inline-flex items-center gap-1 rounded-full bg-expense/15 px-2 py-0.5 text-xs font-semibold text-expense">
         <ArrowDownRight size={13} />
         {isPrivacyMode ? "•••••" : formatIDR(diff)} ({pct.toFixed(1)}%)
       </span>
@@ -164,7 +164,7 @@ export function PeriodComparison({ initialMonth }: PeriodComparisonProps) {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-lg font-bold text-ink">Perbandingan Periode</h3>
+              <h3 className="text-lg font-semibold text-ink">Perbandingan Periode</h3>
               <Badge className="bg-primary/10 text-primary font-bold text-xs">
                 MoM & YoY
               </Badge>
@@ -194,7 +194,7 @@ export function PeriodComparison({ initialMonth }: PeriodComparisonProps) {
           {/* Bulan Ini */}
           <div className="rounded-2xl border border-primary/20 bg-primary/[0.04] p-4 backdrop-blur-md">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-primary uppercase tracking-wide">
+              <span className="text-xs font-semibold text-primary uppercase tracking-wide">
                 Bulan Ini
               </span>
               <span className="text-[11px] font-semibold text-muted-ink">
@@ -217,7 +217,7 @@ export function PeriodComparison({ initialMonth }: PeriodComparisonProps) {
               <div className="flex justify-between text-xs border-t border-black/5 pt-1">
                 <span className="font-semibold text-ink">Arus Bersih:</span>
                 <span
-                  className={`font-extrabold font-data ${
+                  className={`font-bold font-data ${
                     current.net >= 0 ? "text-income" : "text-expense"
                   }`}
                 >
@@ -230,7 +230,7 @@ export function PeriodComparison({ initialMonth }: PeriodComparisonProps) {
           {/* Bulan Lalu */}
           <div className="rounded-2xl border border-black/5 bg-white/60 p-4 backdrop-blur-md">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-ink uppercase tracking-wide">
+              <span className="text-xs font-semibold text-ink uppercase tracking-wide">
                 Bulan Lalu
               </span>
               <span className="text-[11px] font-semibold text-muted-ink">
@@ -253,7 +253,7 @@ export function PeriodComparison({ initialMonth }: PeriodComparisonProps) {
               <div className="flex justify-between text-xs border-t border-black/5 pt-1">
                 <span className="font-semibold text-ink">Arus Bersih:</span>
                 <span
-                  className={`font-extrabold font-data ${
+                  className={`font-bold font-data ${
                     prevMonth.net >= 0 ? "text-income" : "text-expense"
                   }`}
                 >
@@ -266,7 +266,7 @@ export function PeriodComparison({ initialMonth }: PeriodComparisonProps) {
           {/* Bulan Sama Tahun Lalu */}
           <div className="rounded-2xl border border-black/5 bg-white/60 p-4 backdrop-blur-md">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-ink uppercase tracking-wide">
+              <span className="text-xs font-semibold text-ink uppercase tracking-wide">
                 Bulan Sama Tahun Lalu
               </span>
               <span className="text-[11px] font-semibold text-muted-ink">
@@ -289,7 +289,7 @@ export function PeriodComparison({ initialMonth }: PeriodComparisonProps) {
               <div className="flex justify-between text-xs border-t border-black/5 pt-1">
                 <span className="font-semibold text-ink">Arus Bersih:</span>
                 <span
-                  className={`font-extrabold font-data ${
+                  className={`font-bold font-data ${
                     sameMonthLastYear.net >= 0 ? "text-income" : "text-expense"
                   }`}
                 >
@@ -309,7 +309,7 @@ export function PeriodComparison({ initialMonth }: PeriodComparisonProps) {
               <BarChart2 size={16} />
             </span>
             <div>
-              <h4 className="text-base font-bold text-ink">Grafik Perbandingan Periode</h4>
+              <h4 className="text-base font-medium text-ink">Grafik Perbandingan Periode</h4>
               <p className="text-xs text-muted-ink">
                 Visualisasi komparasi Pemasukan, Pengeluaran, dan Arus Bersih antar periode
               </p>
@@ -365,7 +365,7 @@ export function PeriodComparison({ initialMonth }: PeriodComparisonProps) {
               <TableIcon size={16} />
             </span>
             <div>
-              <h4 className="text-base font-bold text-ink">Tabel Ringkasan Perbandingan</h4>
+              <h4 className="text-base font-medium text-ink">Tabel Ringkasan Perbandingan</h4>
               <p className="text-xs text-muted-ink">
                 Detail nominal dan persentase perubahan (hijau = hemat/naik, merah = boros/turun)
               </p>
@@ -449,7 +449,7 @@ export function PeriodComparison({ initialMonth }: PeriodComparisonProps) {
                   Arus Kas Bersih (Tabungan)
                 </td>
                 <td
-                  className={`py-3.5 pr-3 text-right font-extrabold font-data ${
+                  className={`py-3.5 pr-3 text-right font-bold font-data ${
                     current.net >= 0 ? "text-income" : "text-expense"
                   }`}
                 >

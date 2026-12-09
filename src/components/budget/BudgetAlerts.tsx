@@ -33,7 +33,7 @@ export function BudgetAlerts({ compact = false, limit, month }: BudgetAlertsProp
             <CheckCircle2 size={18} />
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className="text-sm font-bold text-income">Semua Anggaran Terkendali</h3>
+            <h3 className="text-sm font-semibold text-income">Semua Anggaran Terkendali</h3>
             <p className="text-xs text-muted-ink">
               Seluruh kategori pengeluaran Anda masih berada di bawah 80% dari batas anggaran bulanan.
             </p>
@@ -63,14 +63,14 @@ export function BudgetAlerts({ compact = false, limit, month }: BudgetAlertsProp
                   </span>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-extrabold uppercase tracking-wide text-expense">
+                      <span className="text-xs font-semibold uppercase tracking-wide text-expense">
                         🚨 Melebihi Anggaran
                       </span>
                       <Badge className="bg-expense text-white font-bold">
                         {item.usagePercentage.toFixed(0)}% terpakai
                       </Badge>
                     </div>
-                    <h4 className="mt-0.5 text-base font-bold text-ink">
+                    <h4 className="mt-0.5 text-base font-medium text-ink">
                       Kategori <span className="text-expense">{item.categoryLabel}</span> Melampaui Batas!
                     </h4>
                     <p className="mt-1 text-xs text-ink/80 leading-relaxed">
@@ -113,14 +113,14 @@ export function BudgetAlerts({ compact = false, limit, month }: BudgetAlertsProp
                   </span>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-extrabold uppercase tracking-wide text-amber-700">
+                      <span className="text-xs font-semibold uppercase tracking-wide text-amber-700">
                         ⚡ Waspada (90%+)
                       </span>
                       <Badge className="bg-amber-500 text-white font-bold">
                         {item.usagePercentage.toFixed(0)}% terpakai
                       </Badge>
                     </div>
-                    <h4 className="mt-0.5 text-base font-bold text-ink">
+                    <h4 className="mt-0.5 text-base font-medium text-ink">
                       Kategori <span className="text-amber-600">{item.categoryLabel}</span> Hampir Habis!
                     </h4>
                     <p className="mt-1 text-xs text-ink/80 leading-relaxed">

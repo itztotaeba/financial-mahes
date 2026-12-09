@@ -158,7 +158,7 @@ export function ExportExcelCard({ transactions, userEmail, onSuccess }: ExportEx
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-sm font-bold text-ink">Ekspor Laporan Excel (.xlsx)</h2>
+            <h2 className="text-sm font-semibold text-ink">Ekspor Laporan Excel (.xlsx)</h2>
             <Badge className="bg-emerald-500/10 text-emerald-700 font-medium border border-emerald-500/20">
               <Sparkles size={11} className="mr-0.5 inline text-emerald-600" /> Format Rapi & Berwarna
             </Badge>
@@ -280,7 +280,7 @@ export function ExportExcelCard({ transactions, userEmail, onSuccess }: ExportEx
               type="button"
               onClick={handleExport}
               disabled={isExporting || summary.count === 0}
-              className="bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 shadow-md shadow-emerald-600/20 disabled:bg-gray-300 disabled:text-gray-500"
+              className="bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700 shadow-md shadow-emerald-600/20 disabled:bg-gray-300 disabled:text-gray-500"
             >
               {isExporting ? (
                 <>

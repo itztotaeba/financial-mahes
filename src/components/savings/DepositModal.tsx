@@ -67,7 +67,7 @@ export function DepositModal({ isOpen, onClose, goal }: DepositModalProps) {
               <PiggyBank size={20} />
             </span>
             <div>
-              <h3 className="text-lg font-bold text-ink">Setor ke Tabungan</h3>
+              <h3 className="text-lg font-semibold text-ink">Setor ke Tabungan</h3>
               <p className="text-xs text-muted-ink truncate max-w-[200px]">
                 Target: {goal.name}
               </p>
