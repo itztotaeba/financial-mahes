@@ -1,0 +1,2 @@
+pada halaman dashboard terdapat keterangan Kondisi keuangan sehat dan Rasio bakar bulan ini: 0%
+ namun sepertinya tidak sesuai dengan data real yang ada, sebenarnya untuk apa indikator tersebut? coba fikirkan logikanya dan fix jika ada perubahan

@@ -15,6 +15,14 @@ import type {
 import { CATEGORY_MAP, EXPENSE_CATEGORIES } from "@/types";
 import { todayISO, addDaysISO, dateOnly, formatIDR } from "@/lib/utils";
 
+/**
+ * Status indikator "rasio bakar" bulan berjalan:
+ * - "no-data": belum ada transaksi bulan ini (bukan berarti sehat).
+ * - "red": pengeluaran bulan ini > 80% pemasukan, atau ada pengeluaran tanpa pemasukan.
+ * - "healthy": ada aktivitas bulan ini dan rasio bakar <= 80%.
+ */
+export type RedFlagStatus = "no-data" | "healthy" | "red";
+
 export interface Summary {
   balance: number;
   totalIncome: number;
@@ -23,7 +31,7 @@ export interface Summary {
   monthExpense: number;
   /** Rasio pengeluaran terhadap pemasukan bulan ini (0..n). */
   burnRatio: number;
-  isRedFlag: boolean; // pengeluaran > 80% pemasukan bulanan
+  redFlagStatus: RedFlagStatus;
 }
 
 export interface DayPoint {
@@ -67,6 +75,10 @@ export function useDashboardData() {
       }
     }
     const burnRatio = monthIncome > 0 ? monthExpense / monthIncome : monthExpense > 0 ? 1 : 0;
+    let redFlagStatus: RedFlagStatus = "no-data";
+    if (monthIncome > 0 || monthExpense > 0) {
+      redFlagStatus = burnRatio > 0.8 ? "red" : "healthy";
+    }
     const summary: Summary = {
       balance: totalIncome - totalExpense,
       totalIncome,
@@ -74,7 +86,7 @@ export function useDashboardData() {
       monthIncome,
       monthExpense,
       burnRatio,
-      isRedFlag: monthIncome > 0 && burnRatio > 0.8,
+      redFlagStatus,
     };
 
     // ---- Tren cashflow 30 hari terakhir ----

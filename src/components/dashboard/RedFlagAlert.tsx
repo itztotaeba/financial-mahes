@@ -1,10 +1,11 @@
 "use client";
 
 /**
- * Indikator "Red Flag" keuangan: alert bila pengeluaran > 80% pemasukan bulanan.
- * Bila aman, tampilkan progress bar sehat.
+ * Indikator "Red Flag" keuangan: alert bila rasio bakar bulan ini > 80%.
+ * - Belum ada transaksi bulan ini → netral (bukan "sehat").
+ * - Aman → progress bar sehat.
  */
-import { AlertTriangle, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ShieldCheck, Info } from "lucide-react";
 import { Card } from "@/components/ui/primitives";
 import { usePrivacy } from "@/contexts/PrivacyContext";
 import { PrivacyNumber } from "@/components/PrivacyNumber";
@@ -16,7 +17,26 @@ export function RedFlagAlert({ summary }: { summary: Summary }) {
   /** Rasio bakar ikut tersamar saat mode privasi (bukan sekadar angka persen). */
   const burnPct = isPrivacyMode ? "•••" : `${(summary.burnRatio * 100).toFixed(0)}%`;
 
-  if (summary.isRedFlag) {
+  if (summary.redFlagStatus === "no-data") {
+    return (
+      <Card className="border-border/60 bg-surface/[0.04]">
+        <div className="flex items-center gap-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-black/10 text-muted-ink">
+            <Info size={18} />
+          </span>
+          <div className="min-w-0">
+            <h2 className="text-sm font-semibold text-ink">Belum ada transaksi bulan ini</h2>
+            <p className="mt-1 text-sm text-ink/70">
+              Rasio bakar membandingkan pengeluaran vs pemasukan <b>bulan berjalan</b>. Indikator akan muncul
+              setelah ada transaksi di bulan ini.
+            </p>
+          </div>
+        </div>
+      </Card>
+    );
+  }
+
+  if (summary.redFlagStatus === "red") {
     return (
       <Card className="border-expense/30 bg-expense/[0.07]">
         <div className="flex items-start gap-3">
