@@ -1,34 +1,47 @@
 import { forwardRef } from "react";
 import { cn } from "@/lib/utils";
 
-/** Kartu "liquid glass" dasar — permukaan translusen + blur, ala iOS. */
+/** Pelat chrome dasar — permukaan putih terbevel (console chrome). */
 export const Card = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn("glass-card p-5", className)}
+      className={cn("glass-card p-4", className)}
       {...props}
     />
   )
 );
 Card.displayName = "Card";
 
-/** Tombol varian: primary (blue), danger (red), ghost, outline. */
+/**
+ * Tombol chrome (DESIGN.md):
+ * - primary  : chip amber, teks carbon (utilitas).
+ * - submit   : signal orange, teks putih (aksi maju / submit).
+ * - danger   : brand red, teks putih (destruktif).
+ * - outline  : slab carbon, teks putih (sekunder).
+ * - ghost    : teks indigo tanpa permukaan.
+ * Semua uppercase 11px bold + tracking 0.5px, sudut 2px, bevel chip.
+ */
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "danger" | "ghost" | "outline";
+  variant?: "primary" | "submit" | "danger" | "ghost" | "outline";
 };
 
 export function Button({ className, variant = "primary", ...props }: ButtonProps) {
   const variants: Record<string, string> = {
-    primary: "bg-primary text-white shadow-glass hover:bg-[#1a34b4]",
-    danger: "bg-expense text-white shadow-glass hover:bg-[#b8443e]",
-    ghost: "text-ink hover:bg-black/5",
-    outline: "glass-pill !shadow-none px-4 py-2 text-ink hover:bg-white/80",
+    primary:
+      "bg-amber text-carbon border border-[#b57f1d] shadow-chip hover:bg-navgold",
+    submit:
+      "bg-signal text-white border border-[#c56a0e] shadow-chip hover:brightness-105",
+    danger:
+      "bg-brandred text-white border border-[#a3000d] shadow-chip hover:brightness-110",
+    ghost: "text-indigo hover:bg-white/50",
+    outline:
+      "bg-carbon text-white border border-black shadow-chip hover:bg-black",
   };
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-all active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex items-center justify-center gap-1.5 rounded-[2px] px-3.5 py-2 text-[11px] font-bold uppercase tracking-chrome transition-all active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50",
         variants[variant],
         className
       )}
@@ -37,7 +50,7 @@ export function Button({ className, variant = "primary", ...props }: ButtonProps
   );
 }
 
-/** Badge kecil untuk kategori / status. */
+/** Badge chrome — chip kecil uppercase (status / kategori). */
 export function Badge({
   className,
   children,
@@ -48,7 +61,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1 rounded-[2px] px-2 py-0.5 text-[10px] font-bold uppercase tracking-chrome",
         className
       )}
     >
@@ -57,13 +70,13 @@ export function Badge({
   );
 }
 
-/** Input form standar. */
+/** Input form chrome — field putih terbenam, sudut 2px. */
 export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   ({ className, ...props }, ref) => (
     <input
       ref={ref}
       className={cn(
-        "w-full rounded-2xl border border-white/70 bg-white/80 px-3.5 py-2.5 text-sm text-ink shadow-inner outline-none backdrop-blur-md transition placeholder:text-muted-ink focus:border-primary/50 focus:bg-white focus:ring-2 focus:ring-primary/20",
+        "w-full rounded-[2px] border border-hairline bg-white px-2.5 py-1.5 text-xs text-ink shadow-inset-field outline-none transition placeholder:text-muted-ink/70 focus:border-indigo focus:ring-1 focus:ring-indigo/40",
         className
       )}
       {...props}
@@ -72,10 +85,10 @@ export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTML
 );
 Input.displayName = "Input";
 
-/** Label field form. */
+/** Label field — suara chrome uppercase. */
 export function Label({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <label className={cn("mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted-ink", className)}>
+    <label className={cn("mb-1 block text-[11px] font-bold uppercase tracking-chrome text-indigo", className)}>
       {children}
     </label>
   );

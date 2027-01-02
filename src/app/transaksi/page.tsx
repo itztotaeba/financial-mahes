@@ -1,12 +1,12 @@
 "use client";
 
 /**
- * Halaman Transaksi: daftar penuh + pencarian + filter tipe/kategori/tanggal.
+ * Halaman Transaksi: daftar penuh + pencarian + filter tipe/kategori/tanggal
+ * + paginasi, dalam pelat console chrome. Mendukung ?q= dari pencarian navbar.
  */
 import { useEffect, useMemo, useState } from "react";
 import { Plus, Search, PenLine, CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Header } from "@/components/layout/Header";
-import { openMobileMenu } from "@/lib/menu";
 import { Card, Button, Input } from "@/components/ui/primitives";
 import { TransactionItem } from "@/components/transaction/TransactionItem";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -17,7 +17,6 @@ import { PrivacyNumber } from "@/components/PrivacyNumber";
 
 type TypeFilter = "all" | "income" | "expense";
 
-// Jumlah transaksi per halaman pada paginasi daftar transaksi.
 const PAGE_SIZE_OPTIONS = [30, 50, 100] as const;
 const DEFAULT_PAGE_SIZE = 30;
 
@@ -29,13 +28,17 @@ export default function TransaksiPage() {
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
-  // Filter tanggal transaksi (YYYY-MM-DD), kosong = semua tanggal.
   const [dateFilter, setDateFilter] = useState<string>("");
-  // State paginasi.
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<number>(DEFAULT_PAGE_SIZE);
 
-  // Daftar kategori yang benar-benar dipakai user (untuk dropdown filter).
+  // Tangkap ?q= dari form pencarian navbar (tanpa useSearchParams agar
+  // tidak menuntut Suspense boundary pada prerender Next 14).
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("q");
+    if (q) setQuery(q);
+  }, []);
+
   const usedCategories = useMemo(
     () => Array.from(new Set(transactions.map((t) => t.category))),
     [transactions]
@@ -43,8 +46,8 @@ export default function TransaksiPage() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    // Urutan: waktu input terakhir -> terlama (sortedByInput dari store).
-    return useFinanceStore.getState()
+    return useFinanceStore
+      .getState()
       .sortedByInput(transactions)
       .filter((t) => {
         if (typeFilter !== "all" && t.type !== typeFilter) return false;
@@ -58,7 +61,6 @@ export default function TransaksiPage() {
       });
   }, [transactions, query, typeFilter, categoryFilter, dateFilter]);
 
-  // Ringkasan hasil filter — membantu scanning cepat.
   const filteredTotals = useMemo(() => {
     let income = 0,
       expense = 0;
@@ -66,7 +68,6 @@ export default function TransaksiPage() {
     return { income, expense };
   }, [filtered]);
 
-  // Paginasi: potong daftar hasil filter menjadi per halaman.
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const safePage = Math.min(page, totalPages);
   const pageStart = (safePage - 1) * pageSize;
@@ -76,23 +77,19 @@ export default function TransaksiPage() {
     [filtered, pageStart, pageEnd]
   );
 
-  // Reset ke halaman 1 setiap kali query/filter berubah agar tidak "nyasar" ke halaman kosong.
   useEffect(() => {
     setPage(1);
   }, [query, typeFilter, categoryFilter, dateFilter, pageSize]);
 
-  // Jika data berkurang (misal transaksi dihapus) dan halaman saat ini melewati batas, klampa ke halaman terakhir.
   useEffect(() => {
     if (page > totalPages) setPage(totalPages);
   }, [page, totalPages]);
 
   const gotoPage = (p: number) => {
     setPage(Math.min(Math.max(1, p), totalPages));
-    // Scroll kembali ke atas daftar saat berpindah halaman.
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Nomor halaman yang ditampilkan pada pager (dengan elipsis untuk daftar panjang).
   const pageNumbers = useMemo(() => {
     const pages: (number | "...")[] = [];
     if (totalPages <= 7) {
@@ -109,39 +106,40 @@ export default function TransaksiPage() {
     return pages;
   }, [safePage, totalPages]);
 
+  const chipBase =
+    "rounded-[2px] border px-3 py-1.5 text-[11px] font-bold uppercase tracking-chrome shadow-chip transition-all active:translate-y-px";
 
   return (
     <>
-      <Header title="Transaksi" subtitle="Kelola seluruh catatan keuangan" onMenuClick={openMobileMenu} />
+      <Header title="Transaksi" subtitle="Kelola seluruh catatan keuangan" />
 
       {!hydrated ? (
-        <div className="grid min-h-[50vh] place-items-center text-sm text-muted-ink">
+        <div className="grid min-h-[50vh] place-items-center text-xs font-bold uppercase tracking-chrome text-indigo">
           Memuat data lokal…
         </div>
       ) : (
-        <div className="space-y-4 pb-20 lg:pb-4">
-          {/* Toolbar: pencarian + filter */}
+        <div className="space-y-4">
+          {/* Toolbar: pencarian + filter. */}
           <Card className="space-y-3">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <div className="relative flex-1">
                 <Search
-                  size={16}
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-ink"
+                  size={14}
+                  className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-ink"
                 />
                 <Input
                   placeholder="Cari catatan atau kategori…"
-                  className="pl-10"
+                  className="pl-8"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
               </div>
-              <Button onClick={() => window.openTransactionModal?.()}>
-                <Plus size={16} /> Tambah Transaksi
+              <Button variant="submit" onClick={() => window.openTransactionModal?.()}>
+                <Plus size={14} /> Tambah Transaksi
               </Button>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {/* Filter tipe */}
               {(
                 [
                   ["all", "Semua"],
@@ -153,25 +151,20 @@ export default function TransaksiPage() {
                   key={value}
                   onClick={() => setTypeFilter(value)}
                   className={cn(
-                    "rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
+                    chipBase,
                     typeFilter === value
-                      ? value === "income"
-                        ? "bg-income text-white"
-                        : value === "expense"
-                          ? "bg-expense text-white"
-                          : "bg-primary text-white"
-                      : "bg-white/60 text-ink/55 hover:bg-white/90"
+                      ? "border-[#b57f1d] bg-amber text-carbon"
+                      : "border-hairline bg-white text-indigo hover:bg-palesky"
                   )}
                 >
                   {label}
                 </button>
               ))}
 
-              {/* Filter tanggal transaksi */}
               <div className="relative flex items-center">
                 <CalendarDays
-                  size={14}
-                  className="pointer-events-none absolute left-3 text-muted-ink"
+                  size={13}
+                  className="pointer-events-none absolute left-2.5 text-muted-ink"
                 />
                 <input
                   type="date"
@@ -179,26 +172,26 @@ export default function TransaksiPage() {
                   onChange={(e) => setDateFilter(e.target.value)}
                   aria-label="Filter tanggal transaksi"
                   className={cn(
-                    "glass-pill rounded-full bg-white/70 py-1.5 pl-8 pr-8 text-xs font-semibold text-ink/70 outline-none focus:border-primary/50",
-                    dateFilter && "border-primary/40 text-ink"
+                    "chrome-chip py-1.5 pl-8 pr-7 text-[11px] font-bold text-ink outline-none focus:border-indigo",
+                    dateFilter && "!border-indigo"
                   )}
                 />
                 {dateFilter && (
                   <button
                     onClick={() => setDateFilter("")}
                     aria-label="Hapus filter tanggal"
-                    className="absolute right-2 grid place-items-center rounded-full p-0.5 text-muted-ink hover:bg-black/5 hover:text-ink"
+                    className="absolute right-1.5 grid place-items-center rounded-[2px] p-0.5 text-muted-ink hover:bg-platinum hover:text-ink"
                   >
                     <X size={12} />
                   </button>
                 )}
               </div>
 
-              {/* Filter kategori */}
               <select
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="glass-pill ml-auto rounded-full bg-white/70 px-3 py-1.5 text-xs font-semibold text-ink/70 outline-none focus:border-primary/50"
+                aria-label="Filter kategori"
+                className="chrome-chip ml-auto cursor-pointer px-2 py-1.5 text-[11px] font-bold uppercase tracking-chrome text-ink outline-none focus:border-indigo"
               >
                 <option value="all">Semua kategori</option>
                 {usedCategories.map((c) => (
@@ -209,33 +202,37 @@ export default function TransaksiPage() {
               </select>
             </div>
 
-            <p className="text-xs text-muted-ink">
-              Menampilkan <b className="font-data">{filtered.length}</b> transaksi · Pemasukan{" "}
-              <b className="font-data text-income"><PrivacyNumber value={filteredTotals.income} /></b> · Pengeluaran{" "}
-              <b className="font-data text-expense"><PrivacyNumber value={filteredTotals.expense} /></b>
+            <p className="text-[11px] text-muted-ink">
+              Menampilkan <b className="tabular-nums text-ink">{filtered.length}</b> transaksi ·
+              Pemasukan{" "}
+              <b className="text-indigo">
+                <PrivacyNumber value={filteredTotals.income} />
+              </b>{" "}
+              · Pengeluaran{" "}
+              <b className="text-ink">
+                <PrivacyNumber value={filteredTotals.expense} />
+              </b>
             </p>
           </Card>
 
-          {/* Daftar transaksi */}
-          <Card>
+          {/* Daftar transaksi. */}
+          <Card className="!p-2">
             {filtered.length === 0 ? (
               transactions.length === 0 ? (
-                // User benar-benar baru: sambut dengan onboarding.
                 <EmptyState
-                  icon={<PenLine size={26} />}
+                  icon={<PenLine size={24} />}
                   title="Halaman masih kosong"
                   description="Mulai tulis ceritamu hari ini. Satu catatan pengeluaran atau pemasukan sudah cukup untuk menghidupkan dashboard-mu."
                   actionLabel="Tambah Transaksi"
                   onAction={() => window.openTransactionModal?.()}
                 />
               ) : (
-                // Ada data, tapi tidak cocok dengan filter aktif.
-                <p className="py-12 text-center text-sm text-muted-ink">
+                <p className="py-12 text-center text-xs text-muted-ink">
                   Tidak ada transaksi yang cocok dengan filter.
                 </p>
               )
             ) : (
-              <ul className="divide-y divide-black/5">
+              <ul className="divide-y divide-hairline/30">
                 {visible.map((tx) => (
                   <li key={tx.id}>
                     <TransactionItem
@@ -251,13 +248,13 @@ export default function TransaksiPage() {
             )}
           </Card>
 
-          {/* Pager: hanya tampil jika hasil filter lebih dari satu halaman */}
+          {/* Pager. */}
           {filtered.length > pageSize && (
             <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
-              <p className="text-xs text-muted-ink">
-                Menampilkan <b className="font-data">{pageStart + 1}</b>–
-                <b className="font-data">{pageEnd}</b> dari{" "}
-                <b className="font-data">{filtered.length}</b> transaksi
+              <p className="text-[11px] text-muted-ink">
+                Menampilkan <b className="tabular-nums text-ink">{pageStart + 1}</b>–
+                <b className="tabular-nums text-ink">{pageEnd}</b> dari{" "}
+                <b className="tabular-nums text-ink">{filtered.length}</b> transaksi
               </p>
 
               <div className="flex items-center gap-1.5">
@@ -265,9 +262,9 @@ export default function TransaksiPage() {
                   onClick={() => gotoPage(safePage - 1)}
                   disabled={safePage <= 1}
                   aria-label="Halaman sebelumnya"
-                  className="glass-pill grid h-8 w-8 place-items-center rounded-full bg-white/70 text-ink/70 transition-colors hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="chrome-chip grid h-7 w-7 place-items-center text-indigo hover:bg-palesky disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  <ChevronLeft size={15} />
+                  <ChevronLeft size={14} />
                 </button>
 
                 {pageNumbers.map((p, i) =>
@@ -281,10 +278,10 @@ export default function TransaksiPage() {
                       onClick={() => gotoPage(p)}
                       aria-current={p === safePage ? "page" : undefined}
                       className={cn(
-                        "glass-pill grid h-8 min-w-8 place-items-center rounded-full px-2 text-xs font-semibold transition-colors",
+                        "grid h-7 min-w-7 place-items-center rounded-[2px] border px-2 text-[11px] font-bold tabular-nums shadow-chip transition-colors",
                         p === safePage
-                          ? "bg-primary text-white"
-                          : "bg-white/70 text-ink/70 hover:bg-white/90"
+                          ? "border-black bg-carbon text-white"
+                          : "border-hairline bg-white text-indigo hover:bg-palesky"
                       )}
                     >
                       {p}
@@ -296,17 +293,16 @@ export default function TransaksiPage() {
                   onClick={() => gotoPage(safePage + 1)}
                   disabled={safePage >= totalPages}
                   aria-label="Halaman berikutnya"
-                  className="glass-pill grid h-8 w-8 place-items-center rounded-full bg-white/70 text-ink/70 transition-colors hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="chrome-chip grid h-7 w-7 place-items-center text-indigo hover:bg-palesky disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  <ChevronRight size={15} />
+                  <ChevronRight size={14} />
                 </button>
 
-                {/* Pilihan jumlah transaksi per halaman */}
                 <select
                   value={pageSize}
                   onChange={(e) => setPageSize(Number(e.target.value))}
                   aria-label="Jumlah transaksi per halaman"
-                  className="glass-pill ml-2 rounded-full bg-white/70 px-2 py-1.5 text-xs font-semibold text-ink/70 outline-none focus:border-primary/50"
+                  className="chrome-chip ml-2 cursor-pointer px-2 py-1.5 text-[11px] font-bold text-ink outline-none focus:border-indigo"
                 >
                   {PAGE_SIZE_OPTIONS.map((n) => (
                     <option key={n} value={n}>

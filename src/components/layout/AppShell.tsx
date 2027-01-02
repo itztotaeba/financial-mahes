@@ -5,8 +5,9 @@
  * Tanggung jawab:
  *  1. Memanggil store.hydrate() sekali saat mount (load localStorage + cek sesi Supabase).
  *     Tanpa langkah ini, semua halaman akan terjebak di state "Memuat data lokal…".
- *  2. Menyediakan Sidebar desktop + drawer mobile + modal transaksi global
- *     untuk seluruh halaman (kecuali /login yang tampil fullscreen).
+ *  2. Menyediakan chrome console (nav carbon, left rail, subnav, footer)
+ *     + BottomTabBar mobile + modal transaksi global untuk seluruh halaman
+ *     (kecuali /login yang tampil fullscreen).
  *  3. Sinkronisasi multi-device (tanpa websocket — REST polling ringan):
  *     - Polling watermark tiap 20 detik: perubahan device A muncul di device B
  *       tanpa refresh manual.
@@ -15,7 +16,7 @@
  */
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { DesktopSidebar } from "./Sidebar";
+import { ChromeNavBar, ChromeSubnav, ChromeLeftRail, ChromeFooter } from "./Chrome";
 import { BottomTabBar } from "./BottomTabBar";
 import { GlobalTransactionModal } from "@/components/transaction/GlobalTransactionModal";
 import { PrivacyProvider } from "@/contexts/PrivacyContext";
@@ -150,14 +151,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <PrivacyProvider>
-      <div className="min-h-screen text-ink">
-        {/* Padding atas lebih lega (pt-8 sm:pt-10) — judul tidak lagi mepet
-            ke tepi atas browser; ruang bawah ekstra untuk BottomTabBar mobile. */}
-        <div className="mx-auto flex max-w-[1400px] gap-6 px-4 pb-24 pt-8 sm:px-6 sm:pt-10 md:pb-8 lg:gap-9 lg:px-10 xl:pt-12">
-          <DesktopSidebar />
-          <main className="min-w-0 flex-1">{children}</main>
+      <div className="flex min-h-screen text-ink">
+        {/* Left rail carbon (desktop) + kolom chrome: nav / subnav / konten / footer. */}
+        <ChromeLeftRail />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <ChromeNavBar />
+          <ChromeSubnav />
+          {/* Ruang bawah ekstra untuk BottomTabBar mobile. */}
+          <main className="min-w-0 flex-1 px-3 pb-24 pt-4 sm:px-4 md:pb-6 lg:px-6">
+            {children}
+          </main>
+          <ChromeFooter />
         </div>
-        {/* Navigasi bawah khusus mobile — menggantikan hamburger + drawer. */}
+        {/* Navigasi bawah khusus mobile. */}
         <BottomTabBar />
         {/* Modal global tambah/edit transaksi — dipanggil via window.openTransactionModal */}
         <GlobalTransactionModal />

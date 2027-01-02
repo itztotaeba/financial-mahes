@@ -1,9 +1,13 @@
 "use client";
 
+/**
+ * Modal Batas Anggaran Bulanan — dialog chrome: kepala carbon, chip kategori,
+ * field inset, preset amber, submit signal.
+ */
 import { useState, useEffect } from "react";
 import { X, Check, DollarSign } from "lucide-react";
 import { Button, Input, Label } from "@/components/ui/primitives";
-import { formatIDR } from "@/lib/utils";
+import { cn, formatIDR } from "@/lib/utils";
 import { useFinanceStore } from "@/store/useFinanceStore";
 import { CATEGORY_MAP, EXPENSE_CATEGORIES } from "@/types";
 
@@ -58,48 +62,33 @@ export function BudgetModal({
     setAmountStr(String(numericAmount + addon));
   };
 
-  const categoryInfo = CATEGORY_MAP[selectedCategory];
-  const Icon = categoryInfo?.icon || DollarSign;
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity"
-        onClick={onClose}
-        aria-hidden
-      />
+      <div className="absolute inset-0 bg-carbon/60" onClick={onClose} aria-hidden />
 
-      {/* Modal Dialog */}
-      <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/70 bg-white/90 p-6 shadow-2xl backdrop-blur-2xl">
-        <div className="flex items-center justify-between border-b border-black/10 pb-4">
-          <div className="flex items-center gap-3">
-            <span
-              className="grid h-10 w-10 place-items-center rounded-2xl text-white shadow-glass"
-              style={{ backgroundColor: categoryInfo?.color || "#2141E0" }}
-            >
-              <Icon size={20} />
-            </span>
-            <div>
-              <h3 className="text-lg font-semibold text-ink">Batas Anggaran Bulanan</h3>
-              <p className="text-xs text-muted-ink">
-                {month ? `Bulan ${month}` : "Anggaran standar setiap bulan"}
-              </p>
-            </div>
+      <div className="glass-card relative w-full max-w-md overflow-hidden">
+        <div className="carbon-slab halftone flex items-center justify-between border-x-0 border-t-0 px-4 py-3">
+          <div>
+            <h3 className="text-xs font-black uppercase tracking-chrome text-white">
+              Batas Anggaran Bulanan
+            </h3>
+            <p className="text-[10px] text-palesky/80">
+              {month ? `Bulan ${month}` : "Anggaran standar setiap bulan"}
+            </p>
           </div>
           <button
             onClick={onClose}
-            className="grid h-8 w-8 place-items-center rounded-full bg-black/5 text-ink hover:bg-black/10 transition"
+            aria-label="Tutup"
+            className="grid h-7 w-7 place-items-center rounded-[2px] border border-hairline bg-white text-ink shadow-chip hover:bg-palesky"
           >
-            <X size={16} />
+            <X size={14} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-          {/* Pilih Kategori */}
+        <form onSubmit={handleSubmit} className="space-y-4 p-4">
           <div>
             <Label>Kategori Pengeluaran</Label>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
               {EXPENSE_CATEGORIES.map((catKey) => {
                 const info = CATEGORY_MAP[catKey];
                 const CatIcon = info?.icon || DollarSign;
@@ -109,26 +98,26 @@ export function BudgetModal({
                     key={catKey}
                     type="button"
                     onClick={() => setSelectedCategory(catKey)}
-                    className={`flex flex-col items-center justify-center gap-1 rounded-2xl p-2.5 text-xs font-semibold transition border ${
+                    className={cn(
+                      "flex flex-col items-center justify-center gap-1 rounded-[2px] border p-2.5 text-[10px] font-bold uppercase tracking-chrome transition-all active:translate-y-px",
                       isSelected
-                        ? "border-primary bg-primary text-white shadow-glass"
-                        : "border-black/5 bg-white/60 text-ink/80 hover:bg-white"
-                    }`}
+                        ? "border-[#b57f1d] bg-amber text-carbon shadow-chip"
+                        : "border-hairline bg-white text-indigo hover:bg-palesky"
+                    )}
                   >
-                    <CatIcon size={16} />
-                    <span className="truncate max-w-[70px]">{info?.label || catKey}</span>
+                    <CatIcon size={15} />
+                    <span className="max-w-[70px] truncate">{info?.label || catKey}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Nominal Anggaran */}
           <div>
-            <div className="flex items-center justify-between mb-1.5">
+            <div className="mb-1.5 flex items-center justify-between">
               <Label className="mb-0">Batas Anggaran (Rp)</Label>
               {numericAmount > 0 && (
-                <span className="text-xs font-bold text-primary font-data">
+                <span className="text-xs font-bold tabular-nums text-indigo">
                   {formatIDR(numericAmount)}
                 </span>
               )}
@@ -138,18 +127,14 @@ export function BudgetModal({
               inputMode="numeric"
               placeholder="Contoh: 1.500.000"
               value={amountStr ? Number(amountStr).toLocaleString("id-ID") : ""}
-              onChange={(e) => {
-                const raw = e.target.value.replace(/\D/g, "");
-                setAmountStr(raw);
-              }}
-              className="text-base font-semibold"
+              onChange={(e) => setAmountStr(e.target.value.replace(/\D/g, ""))}
+              className="text-sm font-bold tabular-nums"
               autoFocus
             />
           </div>
 
-          {/* Quick Preset Chips */}
           <div>
-            <span className="block text-[11px] font-medium text-muted-ink mb-1.5">
+            <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-chrome text-muted-ink">
               Tambah nominal cepat:
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -158,7 +143,7 @@ export function BudgetModal({
                   key={p}
                   type="button"
                   onClick={() => handleAddPreset(p)}
-                  className="rounded-full border border-black/10 bg-white/70 px-2.5 py-1 text-xs font-medium text-ink hover:bg-primary/10 hover:border-primary/40 hover:text-primary transition"
+                  className="rounded-[2px] border border-hairline bg-white px-2.5 py-1 text-[11px] font-bold tabular-nums text-indigo shadow-chip hover:bg-palesky"
                 >
                   +{formatIDR(p).replace(",00", "")}
                 </button>
@@ -166,20 +151,19 @@ export function BudgetModal({
               <button
                 type="button"
                 onClick={() => setAmountStr("")}
-                className="rounded-full border border-black/10 bg-white/70 px-2.5 py-1 text-xs font-medium text-muted-ink hover:bg-expense/10 hover:text-expense transition"
+                className="rounded-[2px] border border-hairline bg-white px-2.5 py-1 text-[11px] font-bold uppercase tracking-chrome text-expense shadow-chip hover:bg-brandred hover:text-white"
               >
                 Reset
               </button>
             </div>
           </div>
 
-          {/* Submit Action */}
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-black/10">
+          <div className="dotted-divider flex items-center justify-end gap-2 pt-3">
             <Button type="button" variant="ghost" onClick={onClose} disabled={saving}>
               Batal
             </Button>
-            <Button type="submit" disabled={saving} className="px-5">
-              <Check size={16} />
+            <Button variant="submit" type="submit" disabled={saving}>
+              <Check size={14} />
               {saving ? "Menyimpan…" : "Simpan Anggaran"}
             </Button>
           </div>

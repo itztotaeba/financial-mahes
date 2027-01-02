@@ -1,16 +1,12 @@
 "use client";
 
+/**
+ * Perbandingan Periode (MoM & YoY) — pelat chrome: tiga panel periode,
+ * grafik batang indigo/carbon/amber, tabel ringkasan dengan badge delta.
+ * Semantik delta: naik baik / turun baik = nav-gold; buruk = brand red.
+ */
 import { useState } from "react";
-import {
-  TrendingUp,
-  TrendingDown,
-  ArrowUpRight,
-  ArrowDownRight,
-  Calendar,
-  BarChart2,
-  Table as TableIcon,
-  Minus,
-} from "lucide-react";
+import { ArrowUpRight, ArrowDownRight, Calendar, Minus } from "lucide-react";
 import {
   ResponsiveContainer,
   BarChart,
@@ -22,13 +18,87 @@ import {
   Legend,
 } from "recharts";
 import { Card, Badge } from "@/components/ui/primitives";
-import { formatIDR, formatIDRCompact, todayISO, dateOnly } from "@/lib/utils";
+import { cn, formatIDR, formatIDRCompact, todayISO, dateOnly } from "@/lib/utils";
 import { usePeriodComparison } from "@/lib/selectors";
 import { PrivacyNumber } from "@/components/PrivacyNumber";
 import { usePrivacy } from "@/contexts/PrivacyContext";
+import type { PeriodSummary } from "@/types";
 
 interface PeriodComparisonProps {
   initialMonth?: string;
+}
+
+function DeltaBadge({ diff, pct, goodWhenUp }: { diff: number; pct: number; goodWhenUp: boolean }) {
+  const { isPrivacyMode } = usePrivacy();
+  if (diff === 0) {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-[2px] border border-hairline bg-platinum px-2 py-0.5 text-[10px] font-bold text-muted-ink">
+        <Minus size={10} /> 0%
+      </span>
+    );
+  }
+  const up = diff > 0;
+  const good = up === goodWhenUp;
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1 rounded-[2px] border px-2 py-0.5 text-[10px] font-bold tabular-nums",
+        good ? "border-[#b57f1d] bg-amber/25 text-navgold" : "border-brandred bg-brandred/10 text-expense"
+      )}
+    >
+      {up ? <ArrowUpRight size={11} /> : <ArrowDownRight size={11} />}
+      {up ? "+" : ""}
+      {isPrivacyMode ? "•••••" : formatIDR(diff)} ({pct.toFixed(1)}%)
+    </span>
+  );
+}
+
+function PeriodPanel({
+  title,
+  period,
+  raised,
+}: {
+  title: string;
+  period: PeriodSummary;
+  raised?: boolean;
+}) {
+  return (
+    <div
+      className={cn(
+        "rounded-[4px] border p-3",
+        raised
+          ? "border-indigo bg-periwinkle shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_2px_0_rgba(61,79,151,0.55)]"
+          : "border-hairline bg-platinum shadow-[inset_0_1px_2px_rgba(33,36,46,0.2)]"
+      )}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-bold uppercase tracking-chrome text-ink">{title}</span>
+        <span className="text-[10px] font-bold uppercase tracking-chrome text-muted-ink">
+          {period.periodLabel}
+        </span>
+      </div>
+      <div className="mt-2.5 space-y-1.5 text-xs">
+        <div className="flex justify-between">
+          <span className="text-muted-ink">Pemasukan:</span>
+          <span className="font-bold tabular-nums text-indigo">
+            <PrivacyNumber value={period.income} />
+          </span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-muted-ink">Pengeluaran:</span>
+          <span className="font-bold tabular-nums text-ink">
+            <PrivacyNumber value={period.expense} />
+          </span>
+        </div>
+        <div className="dotted-divider flex justify-between pt-1.5">
+          <span className="font-bold text-ink">Arus Bersih:</span>
+          <span className={cn("font-bold tabular-nums", period.net >= 0 ? "text-indigo" : "text-expense")}>
+            <PrivacyNumber value={period.net} />
+          </span>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export function PeriodComparison({ initialMonth }: PeriodComparisonProps) {
@@ -52,420 +122,201 @@ export function PeriodComparison({ initialMonth }: PeriodComparisonProps) {
     yoyExpensePct,
   } = data;
 
-  // Chart data 3 periode (urut kronologis: Tahun Lalu -> Bulan Lalu -> Bulan Ini)
-  const chartData = [
-    {
-      period: sameMonthLastYear.shortLabel,
-      fullLabel: sameMonthLastYear.periodLabel,
-      Pemasukan: sameMonthLastYear.income,
-      Pengeluaran: sameMonthLastYear.expense,
-      "Arus Bersih": sameMonthLastYear.net,
-    },
-    {
-      period: prevMonth.shortLabel,
-      fullLabel: prevMonth.periodLabel,
-      Pemasukan: prevMonth.income,
-      Pengeluaran: prevMonth.expense,
-      "Arus Bersih": prevMonth.net,
-    },
-    {
-      period: current.shortLabel,
-      fullLabel: current.periodLabel,
-      Pemasukan: current.income,
-      Pengeluaran: current.expense,
-      "Arus Bersih": current.net,
-    },
-  ];
+  const chartData = [sameMonthLastYear, prevMonth, current].map((p) => ({
+    period: p.shortLabel,
+    fullLabel: p.periodLabel,
+    Pemasukan: p.income,
+    Pengeluaran: p.expense,
+    "Arus Bersih": p.net,
+  }));
 
-  // Helper formatting badge perubahan
-  // Kebutuhan: "Tandai kenaikan pengeluaran dengan warna merah dan penurunan/penghematan dengan warna hijau"
-  const renderExpenseChangeBadge = (diff: number, pct: number) => {
-    if (diff === 0) {
-      return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-black/5 px-2 py-0.5 text-xs font-semibold text-muted-ink">
-          <Minus size={11} /> 0%
-        </span>
-      );
-    }
-    // Pengeluaran naik -> MERAH (pemborosan)
-    if (diff > 0) {
-      return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-expense/15 px-2 py-0.5 text-xs font-semibold text-expense">
-          <ArrowUpRight size={13} />
-          +{isPrivacyMode ? "•••••" : formatIDR(diff)} (+{pct.toFixed(1)}%)
-        </span>
-      );
-    }
-    // Pengeluaran turun -> HIJAU (penghematan)
-    return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-income/15 px-2 py-0.5 text-xs font-semibold text-income">
-        <ArrowDownRight size={13} />
-        {isPrivacyMode ? "•••••" : formatIDR(diff)} ({pct.toFixed(1)}%)
-      </span>
-    );
-  };
-
-  const renderIncomeChangeBadge = (diff: number, pct: number) => {
-    if (diff === 0) {
-      return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-black/5 px-2 py-0.5 text-xs font-semibold text-muted-ink">
-          <Minus size={11} /> 0%
-        </span>
-      );
-    }
-    // Pemasukan naik -> HIJAU
-    if (diff > 0) {
-      return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-income/15 px-2 py-0.5 text-xs font-semibold text-income">
-          <ArrowUpRight size={13} />
-          +{isPrivacyMode ? "•••••" : formatIDR(diff)} (+{pct.toFixed(1)}%)
-        </span>
-      );
-    }
-    // Pemasukan turun -> MERAH
-    return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-expense/15 px-2 py-0.5 text-xs font-semibold text-expense">
-        <ArrowDownRight size={13} />
-        {isPrivacyMode ? "•••••" : formatIDR(diff)} ({pct.toFixed(1)}%)
-      </span>
-    );
-  };
-
-  const renderNetChangeBadge = (currentNet: number, pastNet: number) => {
-    const diff = currentNet - pastNet;
-    if (diff === 0) {
-      return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-black/5 px-2 py-0.5 text-xs font-semibold text-muted-ink">
-          <Minus size={11} /> 0%
-        </span>
-      );
-    }
-    const pct = pastNet !== 0 ? (diff / Math.abs(pastNet)) * 100 : diff > 0 ? 100 : -100;
-    if (diff > 0) {
-      return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-income/15 px-2 py-0.5 text-xs font-semibold text-income">
-          <ArrowUpRight size={13} />
-          +{isPrivacyMode ? "•••••" : formatIDR(diff)} (+{pct.toFixed(1)}%)
-        </span>
-      );
-    }
-    return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-expense/15 px-2 py-0.5 text-xs font-semibold text-expense">
-        <ArrowDownRight size={13} />
-        {isPrivacyMode ? "•••••" : formatIDR(diff)} ({pct.toFixed(1)}%)
-      </span>
-    );
+  const netPct = (pastNet: number) => {
+    const diff = current.net - pastNet;
+    return pastNet !== 0 ? (diff / Math.abs(pastNet)) * 100 : diff > 0 ? 100 : diff < 0 ? -100 : 0;
   };
 
   return (
     <div className="space-y-4">
-      {/* Header & Month Selector */}
-      <Card className="bg-gradient-to-br from-white/95 to-white/70 shadow-glass border-white/60">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-lg font-semibold text-ink">Perbandingan Periode</h3>
-              <Badge className="bg-primary/10 text-primary font-bold text-xs">
-                MoM & YoY
-              </Badge>
-            </div>
-            <p className="text-xs text-muted-ink mt-0.5">
+      {/* Header + pemilih periode + panel sorotan. */}
+      <Card className="!p-0 overflow-hidden">
+        <div className="chrome-label-bar">
+          <span>≡ Perbandingan Periode</span>
+          <Badge className="bg-palesky text-indigo">MoM & YoY</Badge>
+        </div>
+        <div className="p-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs text-muted-ink">
               Bandingkan performa keuangan bulan ini dengan bulan lalu dan tahun lalu.
             </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-muted-ink flex items-center gap-1">
-              <Calendar size={13} /> Periode Basis:
-            </span>
-            <input
-              type="month"
-              value={selectedMonth}
-              onChange={(e) => {
-                if (e.target.value) setSelectedMonth(e.target.value);
-              }}
-              className="rounded-xl border border-black/10 bg-white px-3 py-1.5 text-xs font-semibold text-ink shadow-sm focus:border-primary/50 focus:outline-none"
-            />
-          </div>
-        </div>
-
-        {/* 3 Kartu Sorotan Periode */}
-        <div className="grid grid-cols-1 gap-3 pt-4 sm:grid-cols-3">
-          {/* Bulan Ini */}
-          <div className="rounded-2xl border border-primary/20 bg-primary/[0.04] p-4 backdrop-blur-md">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-primary uppercase tracking-wide">
-                Bulan Ini
+            <div className="flex items-center gap-2">
+              <span className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-chrome text-indigo">
+                <Calendar size={13} /> Periode Basis:
               </span>
-              <span className="text-[11px] font-semibold text-muted-ink">
-                {current.periodLabel}
-              </span>
-            </div>
-            <div className="mt-3 space-y-1.5">
-              <div className="flex justify-between text-xs">
-                <span className="text-muted-ink">Pemasukan:</span>
-                <span className="font-bold text-income font-data">
-                  {<PrivacyNumber value={current.income} />}
-                </span>
-              </div>
-              <div className="flex justify-between text-xs">
-                <span className="text-muted-ink">Pengeluaran:</span>
-                <span className="font-bold text-expense font-data">
-                  {<PrivacyNumber value={current.expense} />}
-                </span>
-              </div>
-              <div className="flex justify-between text-xs border-t border-black/5 pt-1">
-                <span className="font-semibold text-ink">Arus Bersih:</span>
-                <span
-                  className={`font-bold font-data ${
-                    current.net >= 0 ? "text-income" : "text-expense"
-                  }`}
-                >
-                  {<PrivacyNumber value={current.net} />}
-                </span>
-              </div>
+              <input
+                type="month"
+                value={selectedMonth}
+                onChange={(e) => {
+                  if (e.target.value) setSelectedMonth(e.target.value);
+                }}
+                aria-label="Periode basis"
+                className="chrome-chip px-2 py-1.5 text-[11px] font-bold text-ink outline-none focus:border-indigo"
+              />
             </div>
           </div>
 
-          {/* Bulan Lalu */}
-          <div className="rounded-2xl border border-black/5 bg-white/60 p-4 backdrop-blur-md">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-ink uppercase tracking-wide">
-                Bulan Lalu
-              </span>
-              <span className="text-[11px] font-semibold text-muted-ink">
-                {prevMonth.periodLabel}
-              </span>
-            </div>
-            <div className="mt-3 space-y-1.5">
-              <div className="flex justify-between text-xs">
-                <span className="text-muted-ink">Pemasukan:</span>
-                <span className="font-bold text-income font-data">
-                  {<PrivacyNumber value={prevMonth.income} />}
-                </span>
-              </div>
-              <div className="flex justify-between text-xs">
-                <span className="text-muted-ink">Pengeluaran:</span>
-                <span className="font-bold text-expense font-data">
-                  {<PrivacyNumber value={prevMonth.expense} />}
-                </span>
-              </div>
-              <div className="flex justify-between text-xs border-t border-black/5 pt-1">
-                <span className="font-semibold text-ink">Arus Bersih:</span>
-                <span
-                  className={`font-bold font-data ${
-                    prevMonth.net >= 0 ? "text-income" : "text-expense"
-                  }`}
-                >
-                  {<PrivacyNumber value={prevMonth.net} />}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Bulan Sama Tahun Lalu */}
-          <div className="rounded-2xl border border-black/5 bg-white/60 p-4 backdrop-blur-md">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-ink uppercase tracking-wide">
-                Bulan Sama Tahun Lalu
-              </span>
-              <span className="text-[11px] font-semibold text-muted-ink">
-                {sameMonthLastYear.periodLabel}
-              </span>
-            </div>
-            <div className="mt-3 space-y-1.5">
-              <div className="flex justify-between text-xs">
-                <span className="text-muted-ink">Pemasukan:</span>
-                <span className="font-bold text-income font-data">
-                  {<PrivacyNumber value={sameMonthLastYear.income} />}
-                </span>
-              </div>
-              <div className="flex justify-between text-xs">
-                <span className="text-muted-ink">Pengeluaran:</span>
-                <span className="font-bold text-expense font-data">
-                  {<PrivacyNumber value={sameMonthLastYear.expense} />}
-                </span>
-              </div>
-              <div className="flex justify-between text-xs border-t border-black/5 pt-1">
-                <span className="font-semibold text-ink">Arus Bersih:</span>
-                <span
-                  className={`font-bold font-data ${
-                    sameMonthLastYear.net >= 0 ? "text-income" : "text-expense"
-                  }`}
-                >
-                  {<PrivacyNumber value={sameMonthLastYear.net} />}
-                </span>
-              </div>
-            </div>
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <PeriodPanel title="Bulan Ini" period={current} raised />
+            <PeriodPanel title="Bulan Lalu" period={prevMonth} />
+            <PeriodPanel title="Tahun Lalu" period={sameMonthLastYear} />
           </div>
         </div>
       </Card>
 
-      {/* Grafik Perbandingan Periode */}
-      <Card>
-        <div className="mb-3 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-primary/10 text-primary">
-              <BarChart2 size={16} />
-            </span>
-            <div>
-              <h4 className="text-base font-medium text-ink">Grafik Perbandingan Periode</h4>
-              <p className="text-xs text-muted-ink">
-                Visualisasi komparasi Pemasukan, Pengeluaran, dan Arus Bersih antar periode
-              </p>
-            </div>
-          </div>
+      {/* Grafik perbandingan. */}
+      <Card className="!p-0 overflow-hidden">
+        <div className="chrome-label-bar">
+          <span>≡ Grafik Perbandingan Periode</span>
         </div>
-
-        <div className="h-72 w-full sm:h-80 pt-2">
+        <div className="h-72 w-full p-3 sm:h-80">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData} margin={{ top: 12, right: 12, left: -4, bottom: 0 }}>
-              <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#00000010" />
+              <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#5a5f8c55" />
               <XAxis
                 dataKey="period"
-                tick={{ fontSize: 12, fill: "#151516", opacity: 0.7, fontFamily: "var(--font-data)" }}
-                axisLine={false}
+                tick={{ fontSize: 11, fill: "#3d4f97", fontFamily: "Arial, Helvetica, sans-serif" }}
+                axisLine={{ stroke: "#3d4f97" }}
                 tickLine={false}
               />
               <YAxis
                 tickFormatter={(v: number) => (isPrivacyMode ? "•••" : formatIDRCompact(v))}
-                tick={{ fontSize: 11, fill: "#151516", opacity: 0.5, fontFamily: "var(--font-data)" }}
+                tick={{ fontSize: 10, fill: "#3d4f97", fontFamily: "Arial, Helvetica, sans-serif" }}
                 axisLine={false}
                 tickLine={false}
                 width={70}
               />
               <Tooltip
+                cursor={{ fill: "#9fbee733" }}
                 contentStyle={{
-                  borderRadius: 16,
-                  border: "1px solid rgba(255,255,255,0.7)",
-                  backgroundColor: "rgba(255,255,255,0.92)",
-                  boxShadow: "0 10px 25px rgba(0,0,0,.1)",
-                  fontSize: 12,
-                  backdropFilter: "blur(12px)",
+                  borderRadius: 2,
+                  border: "1px solid #3d4f97",
+                  background: "#ffffff",
+                  boxShadow: "0 2px 0 rgba(61,79,151,0.55)",
+                  fontSize: 11,
+                  fontFamily: "Arial, Helvetica, sans-serif",
                 }}
                 formatter={(value) => (isPrivacyMode ? "Rp •••••" : formatIDR(Number(value)))}
-                labelFormatter={(_, payload) =>
-                  payload?.[0]?.payload?.fullLabel || ""
-                }
+                labelFormatter={(_, payload) => payload?.[0]?.payload?.fullLabel || ""}
               />
-              <Legend iconType="circle" iconSize={8} />
-              <Bar dataKey="Pemasukan" fill="#4FB279" radius={[6, 6, 0, 0]} maxBarSize={32} />
-              <Bar dataKey="Pengeluaran" fill="#D3534C" radius={[6, 6, 0, 0]} maxBarSize={32} />
-              <Bar dataKey="Arus Bersih" fill="#2141E0" radius={[6, 6, 0, 0]} maxBarSize={32} />
+              <Legend
+                formatter={(value) => (
+                  <span style={{ fontSize: 11, fontWeight: 700, color: "#21242e", textTransform: "uppercase", letterSpacing: 0.5 }}>
+                    {value}
+                  </span>
+                )}
+                iconType="circle"
+                iconSize={8}
+              />
+              <Bar dataKey="Pemasukan" fill="#3d4f97" maxBarSize={32} />
+              <Bar dataKey="Pengeluaran" fill="#21242e" maxBarSize={32} />
+              <Bar dataKey="Arus Bersih" fill="#ecab37" maxBarSize={32} />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </Card>
 
-      {/* Tabel Ringkasan Perbandingan */}
-      <Card>
-        <div className="mb-3 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-lilac/30 text-ink">
-              <TableIcon size={16} />
-            </span>
-            <div>
-              <h4 className="text-base font-medium text-ink">Tabel Ringkasan Perbandingan</h4>
-              <p className="text-xs text-muted-ink">
-                Detail nominal dan persentase perubahan (hijau = hemat/naik, merah = boros/turun)
-              </p>
-            </div>
-          </div>
+      {/* Tabel ringkasan. */}
+      <Card className="!p-0 overflow-hidden">
+        <div className="chrome-label-bar">
+          <span>≡ Tabel Ringkasan Perbandingan</span>
         </div>
-
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[700px] text-left text-sm">
+          <table className="w-full min-w-[700px] text-left text-xs">
             <thead>
-              <tr className="border-b border-black/10 text-xs uppercase tracking-wide text-muted-ink">
-                <th className="py-3 pr-3 font-semibold">Metrik Finansial</th>
-                <th className="py-3 pr-3 text-right font-semibold">
-                  Bulan Ini ({current.shortLabel})
-                </th>
-                <th className="py-3 pr-3 text-right font-semibold">
-                  Bulan Lalu ({prevMonth.shortLabel})
-                </th>
-                <th className="py-3 pr-3 text-right font-semibold">
-                  Perubahan MoM
-                </th>
-                <th className="py-3 pr-3 text-right font-semibold">
-                  Tahun Lalu ({sameMonthLastYear.shortLabel})
-                </th>
-                <th className="py-3 text-right font-semibold">
-                  Perubahan YoY
-                </th>
+              <tr className="bg-palesky text-[10px] uppercase tracking-chrome text-indigo">
+                <th className="px-3 py-2 font-bold">Metrik Finansial</th>
+                <th className="px-3 py-2 text-right font-bold">Bulan Ini ({current.shortLabel})</th>
+                <th className="px-3 py-2 text-right font-bold">Bulan Lalu ({prevMonth.shortLabel})</th>
+                <th className="px-3 py-2 text-right font-bold">Perubahan MoM</th>
+                <th className="px-3 py-2 text-right font-bold">Tahun Lalu ({sameMonthLastYear.shortLabel})</th>
+                <th className="px-3 py-2 text-right font-bold">Perubahan YoY</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-black/5">
-              {/* Pemasukan */}
-              <tr className="hover:bg-black/[0.02]">
-                <td className="py-3.5 pr-3 font-semibold text-ink flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-income" />
-                  Total Pemasukan
+            <tbody>
+              <tr className="border-t border-hairline/30 bg-platinum/70">
+                <td className="px-3 py-2.5 font-bold text-ink">
+                  <span className="flex items-center gap-2">
+                    <span className="h-2.5 w-2.5 rounded-[2px] bg-indigo" /> Total Pemasukan
+                  </span>
                 </td>
-                <td className="py-3.5 pr-3 text-right font-bold font-data text-income">
-                  {<PrivacyNumber value={current.income} />}
+                <td className="px-3 py-2.5 text-right font-bold tabular-nums text-indigo">
+                  <PrivacyNumber value={current.income} />
                 </td>
-                <td className="py-3.5 pr-3 text-right font-medium font-data text-muted-ink">
-                  {<PrivacyNumber value={prevMonth.income} />}
+                <td className="px-3 py-2.5 text-right tabular-nums text-muted-ink">
+                  <PrivacyNumber value={prevMonth.income} />
                 </td>
-                <td className="py-3.5 pr-3 text-right">
-                  {renderIncomeChangeBadge(momIncomeDiff, momIncomePct)}
+                <td className="px-3 py-2.5 text-right">
+                  <DeltaBadge diff={momIncomeDiff} pct={momIncomePct} goodWhenUp />
                 </td>
-                <td className="py-3.5 pr-3 text-right font-medium font-data text-muted-ink">
-                  {<PrivacyNumber value={sameMonthLastYear.income} />}
+                <td className="px-3 py-2.5 text-right tabular-nums text-muted-ink">
+                  <PrivacyNumber value={sameMonthLastYear.income} />
                 </td>
-                <td className="py-3.5 text-right">
-                  {renderIncomeChangeBadge(yoyIncomeDiff, yoyIncomePct)}
-                </td>
-              </tr>
-
-              {/* Pengeluaran */}
-              <tr className="hover:bg-black/[0.02]">
-                <td className="py-3.5 pr-3 font-semibold text-ink flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-expense" />
-                  Total Pengeluaran
-                </td>
-                <td className="py-3.5 pr-3 text-right font-bold font-data text-expense">
-                  {<PrivacyNumber value={current.expense} />}
-                </td>
-                <td className="py-3.5 pr-3 text-right font-medium font-data text-muted-ink">
-                  {<PrivacyNumber value={prevMonth.expense} />}
-                </td>
-                <td className="py-3.5 pr-3 text-right">
-                  {renderExpenseChangeBadge(momExpenseDiff, momExpensePct)}
-                </td>
-                <td className="py-3.5 pr-3 text-right font-medium font-data text-muted-ink">
-                  {<PrivacyNumber value={sameMonthLastYear.expense} />}
-                </td>
-                <td className="py-3.5 text-right">
-                  {renderExpenseChangeBadge(yoyExpenseDiff, yoyExpensePct)}
+                <td className="px-3 py-2.5 text-right">
+                  <DeltaBadge diff={yoyIncomeDiff} pct={yoyIncomePct} goodWhenUp />
                 </td>
               </tr>
 
-              {/* Arus Bersih (Net) */}
-              <tr className="hover:bg-black/[0.02] bg-black/[0.01]">
-                <td className="py-3.5 pr-3 font-bold text-ink flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-primary" />
-                  Arus Kas Bersih (Tabungan)
+              <tr className="border-t border-hairline/30 bg-white">
+                <td className="px-3 py-2.5 font-bold text-ink">
+                  <span className="flex items-center gap-2">
+                    <span className="h-2.5 w-2.5 rounded-[2px] bg-carbon" /> Total Pengeluaran
+                  </span>
+                </td>
+                <td className="px-3 py-2.5 text-right font-bold tabular-nums text-ink">
+                  <PrivacyNumber value={current.expense} />
+                </td>
+                <td className="px-3 py-2.5 text-right tabular-nums text-muted-ink">
+                  <PrivacyNumber value={prevMonth.expense} />
+                </td>
+                <td className="px-3 py-2.5 text-right">
+                  <DeltaBadge diff={momExpenseDiff} pct={momExpensePct} goodWhenUp={false} />
+                </td>
+                <td className="px-3 py-2.5 text-right tabular-nums text-muted-ink">
+                  <PrivacyNumber value={sameMonthLastYear.expense} />
+                </td>
+                <td className="px-3 py-2.5 text-right">
+                  <DeltaBadge diff={yoyExpenseDiff} pct={yoyExpensePct} goodWhenUp={false} />
+                </td>
+              </tr>
+
+              <tr className="border-t border-hairline/30 bg-platinum/70">
+                <td className="px-3 py-2.5 font-bold text-ink">
+                  <span className="flex items-center gap-2">
+                    <span className="h-2.5 w-2.5 rounded-[2px] bg-amber" /> Arus Kas Bersih (Tabungan)
+                  </span>
                 </td>
                 <td
-                  className={`py-3.5 pr-3 text-right font-bold font-data ${
-                    current.net >= 0 ? "text-income" : "text-expense"
-                  }`}
+                  className={cn(
+                    "px-3 py-2.5 text-right font-bold tabular-nums",
+                    current.net >= 0 ? "text-indigo" : "text-expense"
+                  )}
                 >
-                  {<PrivacyNumber value={current.net} />}
+                  <PrivacyNumber value={current.net} />
                 </td>
-                <td className="py-3.5 pr-3 text-right font-medium font-data text-muted-ink">
-                  {<PrivacyNumber value={prevMonth.net} />}
+                <td className="px-3 py-2.5 text-right tabular-nums text-muted-ink">
+                  <PrivacyNumber value={prevMonth.net} />
                 </td>
-                <td className="py-3.5 pr-3 text-right">
-                  {renderNetChangeBadge(current.net, prevMonth.net)}
+                <td className="px-3 py-2.5 text-right">
+                  <DeltaBadge diff={current.net - prevMonth.net} pct={netPct(prevMonth.net)} goodWhenUp />
                 </td>
-                <td className="py-3.5 pr-3 text-right font-medium font-data text-muted-ink">
-                  {<PrivacyNumber value={sameMonthLastYear.net} />}
+                <td className="px-3 py-2.5 text-right tabular-nums text-muted-ink">
+                  <PrivacyNumber value={sameMonthLastYear.net} />
                 </td>
-                <td className="py-3.5 text-right">
-                  {renderNetChangeBadge(current.net, sameMonthLastYear.net)}
+                <td className="px-3 py-2.5 text-right">
+                  <DeltaBadge
+                    diff={current.net - sameMonthLastYear.net}
+                    pct={netPct(sameMonthLastYear.net)}
+                    goodWhenUp
+                  />
                 </td>
               </tr>
             </tbody>

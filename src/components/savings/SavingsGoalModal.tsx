@@ -1,9 +1,13 @@
 "use client";
 
+/**
+ * Modal Buat/Ubah Target Tabungan — dialog chrome dengan palet aksen
+ * console chrome. Logika simpan tidak berubah.
+ */
 import { useState, useEffect } from "react";
-import { X, Check, Target, Calendar } from "lucide-react";
+import { X, Check, Calendar } from "lucide-react";
 import { Button, Input, Label } from "@/components/ui/primitives";
-import { formatIDR } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { PrivacyNumber } from "@/components/PrivacyNumber";
 import { useFinanceStore } from "@/store/useFinanceStore";
 import type { SavingsGoal } from "@/types";
@@ -15,20 +19,16 @@ interface SavingsGoalModalProps {
 }
 
 const COLOR_OPTIONS = [
-  "#2141E0", // Blue
-  "#4FB279", // Green
-  "#F59E0B", // Amber
-  "#EC4899", // Pink
-  "#8B5CF6", // Purple
-  "#14B8A6", // Teal
-  "#D3534C", // Red
+  "#3d4f97", // chrome indigo
+  "#e48600", // nav gold
+  "#ecab37", // amber
+  "#206479", // systems teal
+  "#a7282b", // games red
+  "#60619c", // muted indigo
+  "#e60012", // brand red
 ];
 
-export function SavingsGoalModal({
-  isOpen,
-  onClose,
-  goalToEdit,
-}: SavingsGoalModalProps) {
+export function SavingsGoalModal({ isOpen, onClose, goalToEdit }: SavingsGoalModalProps) {
   const [name, setName] = useState("");
   const [targetAmountStr, setTargetAmountStr] = useState("");
   const [currentAmountStr, setCurrentAmountStr] = useState("");
@@ -93,42 +93,28 @@ export function SavingsGoalModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity"
-        onClick={onClose}
-        aria-hidden
-      />
+      <div className="absolute inset-0 bg-carbon/60" onClick={onClose} aria-hidden />
 
-      {/* Modal Dialog */}
-      <div className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-white/70 bg-white/95 p-6 shadow-2xl backdrop-blur-2xl">
-        <div className="flex items-center justify-between border-b border-black/10 pb-4">
-          <div className="flex items-center gap-3">
-            <span
-              className="grid h-10 w-10 place-items-center rounded-2xl text-white shadow-glass"
-              style={{ backgroundColor: color }}
-            >
-              <Target size={20} />
-            </span>
-            <div>
-              <h3 className="text-lg font-semibold text-ink">
-                {goalToEdit ? "Ubah Target Tabungan" : "Buat Target Tabungan Baru"}
-              </h3>
-              <p className="text-xs text-muted-ink">
-                Tentukan impian finansial dan pantau perkiraan pencapaiannya.
-              </p>
-            </div>
+      <div className="glass-card relative w-full max-w-lg overflow-hidden">
+        <div className="carbon-slab halftone flex items-center justify-between border-x-0 border-t-0 px-4 py-3">
+          <div>
+            <h3 className="text-xs font-black uppercase tracking-chrome text-white">
+              {goalToEdit ? "Ubah Target Tabungan" : "Buat Target Tabungan Baru"}
+            </h3>
+            <p className="text-[10px] text-palesky/80">
+              Tentukan impian finansial dan pantau perkiraan pencapaiannya.
+            </p>
           </div>
           <button
             onClick={onClose}
-            className="grid h-8 w-8 place-items-center rounded-full bg-black/5 text-ink hover:bg-black/10 transition"
+            aria-label="Tutup"
+            className="grid h-7 w-7 place-items-center rounded-[2px] border border-hairline bg-white text-ink shadow-chip hover:bg-palesky"
           >
-            <X size={16} />
+            <X size={14} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-          {/* Nama Target */}
+        <form onSubmit={handleSubmit} className="space-y-4 p-4">
           <div>
             <Label>Nama Tujuan / Impian</Label>
             <Input
@@ -141,14 +127,13 @@ export function SavingsGoalModal({
             />
           </div>
 
-          {/* Jumlah Target & Terkumpul */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <div className="flex items-center justify-between mb-1">
+              <div className="mb-1 flex items-center justify-between">
                 <Label className="mb-0">Jumlah Target (Rp)</Label>
                 {targetAmount > 0 && (
-                  <span className="text-[11px] font-bold text-primary font-data">
-                    {<PrivacyNumber value={targetAmount} />}
+                  <span className="text-[11px] font-bold tabular-nums text-indigo">
+                    <PrivacyNumber value={targetAmount} />
                   </span>
                 )}
               </div>
@@ -163,11 +148,11 @@ export function SavingsGoalModal({
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1">
+              <div className="mb-1 flex items-center justify-between">
                 <Label className="mb-0">Sudah Terkumpul (Rp)</Label>
                 {currentAmount > 0 && (
-                  <span className="text-[11px] font-bold text-income font-data">
-                    {<PrivacyNumber value={currentAmount} />}
+                  <span className="text-[11px] font-bold tabular-nums text-indigo">
+                    <PrivacyNumber value={currentAmount} />
                   </span>
                 )}
               </div>
@@ -181,7 +166,6 @@ export function SavingsGoalModal({
             </div>
           </div>
 
-          {/* Tanggal Target (Opsional) */}
           <div>
             <Label>Tanggal Target Pencapaian (Opsional)</Label>
             <div className="relative">
@@ -189,11 +173,11 @@ export function SavingsGoalModal({
                 type="date"
                 value={targetDate}
                 onChange={(e) => setTargetDate(e.target.value)}
-                className="pr-10"
+                className="pr-9"
               />
               <Calendar
-                size={16}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-ink pointer-events-none"
+                size={14}
+                className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-ink"
               />
             </div>
             <p className="mt-1 text-[11px] text-muted-ink">
@@ -201,7 +185,6 @@ export function SavingsGoalModal({
             </p>
           </div>
 
-          {/* Pilihan Warna Kartu */}
           <div>
             <Label>Warna Aksen</Label>
             <div className="flex items-center gap-2">
@@ -210,40 +193,44 @@ export function SavingsGoalModal({
                   key={c}
                   type="button"
                   onClick={() => setColor(c)}
-                  className={`h-7 w-7 rounded-full transition-transform ${
-                    color === c ? "scale-125 ring-2 ring-primary ring-offset-2" : "hover:scale-110"
-                  }`}
+                  aria-label={`Warna ${c}`}
+                  className={cn(
+                    "h-7 w-7 rounded-[2px] border border-black/30 transition-transform",
+                    color === c ? "scale-110 ring-2 ring-carbon ring-offset-1" : "hover:scale-105"
+                  )}
                   style={{ backgroundColor: c }}
                 />
               ))}
             </div>
           </div>
 
-          {/* Preview Kalkulasi Awal */}
           {targetAmount > 0 && (
-            <div className="rounded-2xl bg-black/[0.03] p-3 text-xs text-ink/80 space-y-1">
+            <div className="chrome-inset space-y-1 !rounded-[2px] p-3 text-xs text-ink">
               <div className="flex justify-between">
-                <span>Sisa yang dibutuhkan:</span>
-                <span className="font-bold text-primary font-data">
-                  {<PrivacyNumber value={Math.max(0, targetAmount - currentAmount)} />}
+                <span className="text-muted-ink">Sisa yang dibutuhkan:</span>
+                <span className="font-bold tabular-nums text-indigo">
+                  <PrivacyNumber value={Math.max(0, targetAmount - currentAmount)} />
                 </span>
               </div>
               <div className="flex justify-between">
-                <span>Persentase kemajuan:</span>
-                <span className="font-bold font-data">
+                <span className="text-muted-ink">Persentase kemajuan:</span>
+                <span className="font-bold tabular-nums">
                   {Math.min(100, (currentAmount / targetAmount) * 100).toFixed(1)}%
                 </span>
               </div>
             </div>
           )}
 
-          {/* Tombol Aksi */}
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-black/10">
+          <div className="dotted-divider flex items-center justify-end gap-2 pt-3">
             <Button type="button" variant="ghost" onClick={onClose} disabled={saving}>
               Batal
             </Button>
-            <Button type="submit" disabled={saving || !name.trim() || targetAmount <= 0} className="px-5">
-              <Check size={16} />
+            <Button
+              variant="submit"
+              type="submit"
+              disabled={saving || !name.trim() || targetAmount <= 0}
+            >
+              <Check size={14} />
               {saving ? "Menyimpan…" : goalToEdit ? "Perbarui Target" : "Buat Target"}
             </Button>
           </div>

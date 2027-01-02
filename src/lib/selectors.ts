@@ -53,25 +53,28 @@ function monthPrefix(iso: string) {
   return dateOnly(iso).slice(0, 7); // YYYY-MM (toleran "YYYY-MM-DDTHH:mm")
 }
 
-export function useDashboardData() {
+export function useDashboardData(selectedMonth?: string) {
   const transactions = useFinanceStore((s) => s.transactions);
 
   return useMemo(() => {
     const today = todayISO();
-    const thisMonth = monthPrefix(today);
+    const thisMonth = selectedMonth || monthPrefix(today);
 
     // ---- Ringkasan ----
     let totalIncome = 0;
     let totalExpense = 0;
     let monthIncome = 0;
     let monthExpense = 0;
+    let monthCount = 0;
     for (const t of transactions) {
+      const inMonth = monthPrefix(t.date) === thisMonth;
+      if (inMonth) monthCount++;
       if (t.type === "income") {
         totalIncome += t.amount;
-        if (monthPrefix(t.date) === thisMonth) monthIncome += t.amount;
+        if (inMonth) monthIncome += t.amount;
       } else {
         totalExpense += t.amount;
-        if (monthPrefix(t.date) === thisMonth) monthExpense += t.amount;
+        if (inMonth) monthExpense += t.amount;
       }
     }
     const burnRatio = monthIncome > 0 ? monthExpense / monthIncome : monthExpense > 0 ? 1 : 0;
@@ -132,8 +135,47 @@ export function useDashboardData() {
       .sort((a, b) => sortKeyOf(b) - sortKeyOf(a))
       .slice(0, 7);
 
-    return { summary, cashflow, categories, recent, transactions };
-  }, [transactions]);
+    return { summary, cashflow, categories, recent, transactions, monthCount, thisMonth };
+  }, [transactions, selectedMonth]);
+}
+
+export interface MonthPoint {
+  key: string; // "YYYY-MM"
+  label: string; // "AGU" (uppercase, id-ID)
+  income: number;
+  expense: number;
+  net: number;
+}
+
+/** Arus kas per bulan untuk bar chart console chrome — `months` bulan berakhir di `endMonth`. */
+export function useMonthlyCashflow(months = 6, endMonth?: string): MonthPoint[] {
+  const transactions = useFinanceStore((s) => s.transactions);
+
+  return useMemo(() => {
+    const end = endMonth || dateOnly(todayISO()).slice(0, 7);
+    const [y, m] = end.split("-").map(Number);
+    const keys: string[] = [];
+    for (let i = months - 1; i >= 0; i--) {
+      const d = new Date(y, m - 1 - i, 1);
+      keys.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+    }
+
+    const totals: Record<string, { income: number; expense: number }> = {};
+    for (const t of transactions) {
+      const key = dateOnly(t.date).slice(0, 7);
+      totals[key] ??= { income: 0, expense: 0 };
+      if (t.type === "income") totals[key].income += t.amount;
+      else totals[key].expense += t.amount;
+    }
+
+    return keys.map((key) => {
+      const v = totals[key] ?? { income: 0, expense: 0 };
+      const label = new Date(`${key}-01T00:00:00`)
+        .toLocaleDateString("id-ID", { month: "short" })
+        .toUpperCase();
+      return { key, label, income: v.income, expense: v.expense, net: v.income - v.expense };
+    });
+  }, [transactions, months, endMonth]);
 }
 
 export interface CategoryBudgetData {

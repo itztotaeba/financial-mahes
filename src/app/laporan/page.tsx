@@ -1,7 +1,8 @@
 "use client";
 
 /**
- * Halaman Laporan: tren bulanan (bar chart) + tabel rekap per kategori.
+ * Halaman Laporan: tren bulanan (bar chart chrome-indigo/carbon)
+ * + tabel rekap per kategori bergaya console chrome.
  */
 import { useMemo } from "react";
 import { TrendingUp } from "lucide-react";
@@ -16,26 +17,33 @@ import {
   Legend,
 } from "recharts";
 import { Header } from "@/components/layout/Header";
-import { openMobileMenu } from "@/lib/menu";
 import { Card } from "@/components/ui/primitives";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PeriodComparison } from "@/components/comparison/PeriodComparison";
 import { useFinanceStore } from "@/store/useFinanceStore";
 import { CATEGORY_MAP } from "@/types";
-import { formatIDR, formatIDRCompact , dateOnly} from "@/lib/utils";
+import { cn, formatIDR, formatIDRCompact, dateOnly } from "@/lib/utils";
 import { PrivacyNumber } from "@/components/PrivacyNumber";
 import { usePrivacy } from "@/contexts/PrivacyContext";
+
+const tooltipStyle: React.CSSProperties = {
+  borderRadius: 2,
+  border: "1px solid #3d4f97",
+  background: "#ffffff",
+  boxShadow: "0 2px 0 rgba(61,79,151,0.55)",
+  fontSize: 11,
+  fontFamily: "Arial, Helvetica, sans-serif",
+};
 
 export default function LaporanPage() {
   const hydrated = useFinanceStore((s) => s.hydrated);
   const transactions = useFinanceStore((s) => s.transactions);
   const { isPrivacyMode } = usePrivacy();
 
-  // ---- Rekap per bulan (maks 6 bulan terakhir yang ada datanya) ----
   const monthly = useMemo(() => {
     const map: Record<string, { income: number; expense: number }> = {};
     for (const t of transactions) {
-      const key = dateOnly(t.date).slice(0, 7); // YYYY-MM (toleran format datetime)
+      const key = dateOnly(t.date).slice(0, 7);
       map[key] ??= { income: 0, expense: 0 };
       if (t.type === "income") map[key].income += t.amount;
       else map[key].expense += t.amount;
@@ -53,7 +61,6 @@ export default function LaporanPage() {
       }));
   }, [transactions]);
 
-  // ---- Rekap kategori (seluruh periode) ----
   const byCategory = useMemo(() => {
     const map: Record<string, { income: number; expense: number; count: number }> = {};
     for (const t of transactions) {
@@ -67,22 +74,20 @@ export default function LaporanPage() {
       .sort((a, b) => b.expense + b.income - (a.expense + a.income));
   }, [transactions]);
 
-
   return (
     <>
-      <Header title="Laporan" subtitle="Analisa bulanan & perilaku belanja" onMenuClick={openMobileMenu} />
+      <Header title="Laporan" subtitle="Analisa bulanan & perilaku belanja" />
 
       {!hydrated ? (
-        <div className="grid min-h-[50vh] place-items-center text-sm text-muted-ink">
+        <div className="grid min-h-[50vh] place-items-center text-xs font-bold uppercase tracking-chrome text-indigo">
           Memuat data lokal…
         </div>
       ) : (
-        <div className="space-y-4 pb-20 lg:pb-4">
-          {/* Laporan butuh data — tampilkan onboarding bila masih kosong */}
+        <div className="space-y-4">
           {transactions.length === 0 && (
             <Card>
               <EmptyState
-                icon={<TrendingUp size={26} />}
+                icon={<TrendingUp size={24} />}
                 title="Laporan menanti datamu"
                 description="Setelah beberapa transaksi tercatat, analisa bulanan dan rekap kategori akan muncul di sini secara otomatis."
                 actionLabel="Mulai Mencatat"
@@ -91,83 +96,92 @@ export default function LaporanPage() {
             </Card>
           )}
 
-          {/* Fitur Perbandingan Periode (MoM & YoY) */}
           <PeriodComparison />
 
-          {/* Tren bulanan */}
-          <Card>
-            <h2 className="text-base font-semibold text-ink">Tren Bulanan</h2>
-            <p className="mb-4 text-xs text-muted-ink">Pemasukan vs pengeluaran per bulan</p>
-            <div className="h-64 w-full sm:h-80">
+          {/* Tren bulanan. */}
+          <Card className="!p-0 overflow-hidden">
+            <div className="chrome-label-bar">
+              <span>≡ Tren Bulanan</span>
+              <span className="text-indigo">Pemasukan vs pengeluaran</span>
+            </div>
+            <div className="h-64 w-full p-3 sm:h-80">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={monthly} margin={{ top: 4, right: 4, left: -4, bottom: 0 }}>
-                  <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#00000010" />
+                  <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#5a5f8c55" />
                   <XAxis
                     dataKey="label"
-                    tick={{ fontSize: 12, fill: "#151516", opacity: 0.6, fontFamily: "var(--font-data)" }}
-                    axisLine={false}
+                    tick={{ fontSize: 11, fill: "#3d4f97", fontFamily: "Arial, Helvetica, sans-serif" }}
+                    axisLine={{ stroke: "#3d4f97" }}
                     tickLine={false}
                   />
                   <YAxis
                     tickFormatter={(v: number) => (isPrivacyMode ? "•••" : formatIDRCompact(v))}
-                    tick={{ fontSize: 11, fill: "#151516", opacity: 0.5, fontFamily: "var(--font-data)" }}
+                    tick={{ fontSize: 10, fill: "#3d4f97", fontFamily: "Arial, Helvetica, sans-serif" }}
                     axisLine={false}
                     tickLine={false}
                     width={64}
                   />
                   <Tooltip
-                    contentStyle={{
-                      borderRadius: 12,
-                      border: "none",
-                      boxShadow: "0 8px 24px rgba(0,0,0,.12)",
-                      fontSize: 12,
-                    }}
+                    cursor={{ fill: "#9fbee733" }}
+                    contentStyle={tooltipStyle}
                     formatter={(value) => (isPrivacyMode ? "Rp •••••" : formatIDR(Number(value)))}
                   />
-                  <Legend iconType="circle" iconSize={8} />
-                  <Bar dataKey="Pemasukan" fill="#4FB279" radius={[6, 6, 0, 0]} maxBarSize={28} />
-                  <Bar dataKey="Pengeluaran" fill="#D3534C" radius={[6, 6, 0, 0]} maxBarSize={28} />
+                  <Legend
+                    formatter={(value) => (
+                      <span style={{ fontSize: 11, fontWeight: 700, color: "#21242e", textTransform: "uppercase", letterSpacing: 0.5 }}>
+                        {value}
+                      </span>
+                    )}
+                    iconType="circle"
+                    iconSize={8}
+                  />
+                  <Bar dataKey="Pemasukan" fill="#3d4f97" maxBarSize={28} />
+                  <Bar dataKey="Pengeluaran" fill="#21242e" maxBarSize={28} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </Card>
 
-          {/* Tabel rekap kategori */}
-          <Card>
-            <h2 className="mb-1 text-base font-semibold text-ink">Rekap per Kategori</h2>
-            <p className="mb-4 text-xs text-muted-ink">Total nominal sepanjang periode tercatat</p>
-
+          {/* Tabel rekap kategori. */}
+          <Card className="!p-0 overflow-hidden">
+            <div className="chrome-label-bar">
+              <span>≡ Rekap per Kategori</span>
+              <span className="text-indigo">Seluruh periode</span>
+            </div>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[480px] text-left text-sm">
+              <table className="w-full min-w-[480px] text-left text-xs">
                 <thead>
-                  <tr className="border-b border-black/10 text-xs uppercase tracking-wide text-muted-ink">
-                    <th className="py-2.5 pr-3 font-semibold">Kategori</th>
-                    <th className="py-2.5 pr-3 text-right font-semibold">Transaksi</th>
-                    <th className="py-2.5 pr-3 text-right font-semibold">Pemasukan</th>
-                    <th className="py-2.5 text-right font-semibold">Pengeluaran</th>
+                  <tr className="bg-palesky text-[10px] uppercase tracking-chrome text-indigo">
+                    <th className="px-3 py-2 font-bold">Kategori</th>
+                    <th className="px-3 py-2 text-right font-bold">Transaksi</th>
+                    <th className="px-3 py-2 text-right font-bold">Pemasukan</th>
+                    <th className="px-3 py-2 text-right font-bold">Pengeluaran</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-black/5">
-                  {byCategory.map((row) => {
+                <tbody>
+                  {byCategory.map((row, i) => {
                     const info = CATEGORY_MAP[row.key] ?? CATEGORY_MAP.lainnya;
                     return (
-                      <tr key={row.key} className="hover:bg-black/[0.02]">
-                        <td className="py-3 pr-3">
-                          <span className="flex items-center gap-2 font-semibold text-ink">
+                      <tr
+                        key={row.key}
+                        className={cn("border-t border-hairline/30", i % 2 === 0 ? "bg-platinum/70" : "bg-white")}
+                      >
+                        <td className="px-3 py-2.5">
+                          <span className="flex items-center gap-2 font-bold text-ink">
                             <span
-                              className="h-2.5 w-2.5 rounded-full"
+                              className="h-2.5 w-2.5 rounded-[2px] border border-black/20"
                               style={{ backgroundColor: info.color }}
                             />
                             {info.label}
                           </span>
                         </td>
-                        <td className="font-data py-3 pr-3 text-right tabular-nums text-muted-ink">
+                        <td className="px-3 py-2.5 text-right tabular-nums text-muted-ink">
                           {row.count}
                         </td>
-                        <td className="font-data py-3 pr-3 text-right font-semibold tabular-nums text-income">
+                        <td className="px-3 py-2.5 text-right font-bold tabular-nums text-indigo">
                           {row.income > 0 ? <PrivacyNumber value={row.income} /> : "—"}
                         </td>
-                        <td className="font-data py-3 text-right font-semibold tabular-nums text-expense">
+                        <td className="px-3 py-2.5 text-right font-bold tabular-nums text-ink">
                           {row.expense > 0 ? <PrivacyNumber value={row.expense} /> : "—"}
                         </td>
                       </tr>

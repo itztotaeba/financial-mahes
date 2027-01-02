@@ -81,8 +81,8 @@ export async function exportFinancialReportToXLSX(
 
   // Inisialisasi Workbook
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Financial Mahes";
-  workbook.lastModifiedBy = userEmail || "Financial Mahes App";
+  workbook.creator = "FinTrack";
+  workbook.lastModifiedBy = userEmail || "FinTrack App";
   workbook.created = new Date();
   workbook.modified = new Date();
 
@@ -109,7 +109,7 @@ export async function exportFinancialReportToXLSX(
   // Header Banner Aplikasi (Merged B2:G3)
   wsSummary.mergeCells("B2:G3");
   const bannerCell = wsSummary.getCell("B2");
-  bannerCell.value = "FINANCIAL MAHES  •  LAPORAN KEUANGAN";
+  bannerCell.value = "FINTRACK  •  LAPORAN KEUANGAN";
   bannerCell.font = { name: "Segoe UI", size: 15, bold: true, color: { argb: "FFFFFFFF" } };
   bannerCell.alignment = { horizontal: "center", vertical: "middle" };
   bannerCell.fill = {
@@ -808,7 +808,7 @@ export async function exportFinancialReportToXLSX(
   });
 
   const nowStr = new Date().toISOString().slice(0, 10);
-  const defaultFilename = options.filename || `Financial_Mahes_Laporan_${nowStr}.xlsx`;
+  const defaultFilename = options.filename || `FinTrack_Laporan_${nowStr}.xlsx`;
 
   // Download via native browser anchor
   if (typeof window !== "undefined") {

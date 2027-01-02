@@ -1,7 +1,11 @@
 "use client";
 
+/**
+ * Modal Setor Tabungan — dialog chrome: ringkasan inset, preset amber,
+ * submit signal. Logika setor tidak berubah.
+ */
 import { useState } from "react";
-import { X, Check, PiggyBank } from "lucide-react";
+import { X, Check } from "lucide-react";
 import { Button, Input, Label } from "@/components/ui/primitives";
 import { formatIDR } from "@/lib/utils";
 import { usePrivacy } from "@/contexts/PrivacyContext";
@@ -49,59 +53,50 @@ export function DepositModal({ isOpen, onClose, goal }: DepositModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity"
-        onClick={onClose}
-        aria-hidden
-      />
+      <div className="absolute inset-0 bg-carbon/60" onClick={onClose} aria-hidden />
 
-      {/* Modal Dialog */}
-      <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/70 bg-white/95 p-6 shadow-2xl backdrop-blur-2xl">
-        <div className="flex items-center justify-between border-b border-black/10 pb-4">
-          <div className="flex items-center gap-3">
-            <span
-              className="grid h-10 w-10 place-items-center rounded-2xl text-white shadow-glass"
-              style={{ backgroundColor: goal.color || "#2141E0" }}
-            >
-              <PiggyBank size={20} />
-            </span>
-            <div>
-              <h3 className="text-lg font-semibold text-ink">Setor ke Tabungan</h3>
-              <p className="text-xs text-muted-ink truncate max-w-[200px]">
-                Target: {goal.name}
-              </p>
-            </div>
+      <div className="glass-card relative w-full max-w-md overflow-hidden">
+        <div className="carbon-slab halftone flex items-center justify-between border-x-0 border-t-0 px-4 py-3">
+          <div>
+            <h3 className="text-xs font-black uppercase tracking-chrome text-white">Setor ke Tabungan</h3>
+            <p className="max-w-[220px] truncate text-[10px] text-palesky/80">Target: {goal.name}</p>
           </div>
           <button
             onClick={onClose}
-            className="grid h-8 w-8 place-items-center rounded-full bg-black/5 text-ink hover:bg-black/10 transition"
+            aria-label="Tutup"
+            className="grid h-7 w-7 place-items-center rounded-[2px] border border-hairline bg-white text-ink shadow-chip hover:bg-palesky"
           >
-            <X size={16} />
+            <X size={14} />
           </button>
         </div>
 
-        <div className="my-4 rounded-2xl bg-black/[0.03] p-3 text-xs space-y-1">
+        <div className="chrome-inset mx-4 mt-4 space-y-1 !rounded-[2px] p-3 text-xs">
           <div className="flex justify-between">
             <span className="text-muted-ink">Target Total:</span>
-            <span className="font-semibold font-data">{<PrivacyNumber value={goal.targetAmount} />}</span>
+            <span className="font-bold tabular-nums text-ink">
+              <PrivacyNumber value={goal.targetAmount} />
+            </span>
           </div>
           <div className="flex justify-between">
             <span className="text-muted-ink">Sudah Terkumpul:</span>
-            <span className="font-semibold text-income font-data">{<PrivacyNumber value={goal.currentAmount} />}</span>
+            <span className="font-bold tabular-nums text-indigo">
+              <PrivacyNumber value={goal.currentAmount} />
+            </span>
           </div>
-          <div className="flex justify-between border-t border-black/5 pt-1">
+          <div className="dotted-divider flex justify-between pt-1.5">
             <span className="text-muted-ink">Sisa Dibutuhkan:</span>
-            <span className="font-bold text-primary font-data">{<PrivacyNumber value={remainingNeeded} />}</span>
+            <span className="font-bold tabular-nums text-indigo">
+              <PrivacyNumber value={remainingNeeded} />
+            </span>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4 p-4">
           <div>
-            <div className="flex items-center justify-between mb-1.5">
+            <div className="mb-1.5 flex items-center justify-between">
               <Label className="mb-0">Nominal Setoran (Rp)</Label>
               {depositAmount > 0 && (
-                <span className="text-xs font-bold text-income font-data">
+                <span className="text-xs font-bold tabular-nums text-indigo">
                   +{isP ? "•••••" : formatIDR(depositAmount)}
                 </span>
               )}
@@ -112,14 +107,13 @@ export function DepositModal({ isOpen, onClose, goal }: DepositModalProps) {
               placeholder="Contoh: 500.000"
               value={amountStr ? Number(amountStr).toLocaleString("id-ID") : ""}
               onChange={(e) => setAmountStr(e.target.value.replace(/\D/g, ""))}
-              className="text-base font-semibold"
+              className="text-sm font-bold tabular-nums"
               autoFocus
             />
           </div>
 
-          {/* Quick Preset Buttons */}
           <div>
-            <span className="block text-[11px] font-medium text-muted-ink mb-1.5">
+            <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-chrome text-muted-ink">
               Tambah cepat:
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -128,7 +122,7 @@ export function DepositModal({ isOpen, onClose, goal }: DepositModalProps) {
                   key={val}
                   type="button"
                   onClick={() => handleAddPreset(val)}
-                  className="rounded-full border border-black/10 bg-white/70 px-2.5 py-1 text-xs font-medium text-ink hover:bg-income/10 hover:border-income/40 hover:text-income transition"
+                  className="rounded-[2px] border border-hairline bg-white px-2.5 py-1 text-[11px] font-bold tabular-nums text-indigo shadow-chip hover:bg-palesky"
                 >
                   +{isP ? "•••••" : formatIDR(val).replace(",00", "")}
                 </button>
@@ -137,7 +131,7 @@ export function DepositModal({ isOpen, onClose, goal }: DepositModalProps) {
                 <button
                   type="button"
                   onClick={() => setAmountStr(String(remainingNeeded))}
-                  className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary hover:text-white transition"
+                  className="rounded-[2px] border border-[#b57f1d] bg-amber px-2.5 py-1 text-[11px] font-bold uppercase tracking-chrome text-carbon shadow-chip hover:bg-navgold"
                 >
                   Lunasi Target
                 </button>
@@ -145,13 +139,12 @@ export function DepositModal({ isOpen, onClose, goal }: DepositModalProps) {
             </div>
           </div>
 
-          {/* Tombol Aksi */}
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-black/10">
+          <div className="dotted-divider flex items-center justify-end gap-2 pt-3">
             <Button type="button" variant="ghost" onClick={onClose} disabled={saving}>
               Batal
             </Button>
-            <Button type="submit" disabled={saving || depositAmount <= 0} className="px-5">
-              <Check size={16} />
+            <Button variant="submit" type="submit" disabled={saving || depositAmount <= 0}>
+              <Check size={14} />
               {saving ? "Menyimpan…" : "Tambah Tabungan"}
             </Button>
           </div>

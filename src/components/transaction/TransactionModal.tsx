@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * Modal form Tambah/Edit transaksi.
- * Field: tipe, nominal, kategori (dinamis sesuai tipe), tanggal, catatan.
+ * Modal form Tambah/Edit transaksi — sheet chrome: kepala carbon,
+ * toggle tipe chip, field inset, kategori chip, tombol submit signal.
  */
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
@@ -16,12 +16,11 @@ import { cn, nowLocalInput } from "@/lib/utils";
 function toDatetimeLocal(value: string): string {
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return `${value}T00:00`;
   if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(value)) return value.slice(0, 16).replace(" ", "T");
-  return nowLocalInput(); // nilai tak dikenal -> pakai sekarang (hindari "Invalid date")
+  return nowLocalInput();
 }
 
 interface Props {
   open: boolean;
-  /** Jika null → mode tambah; jika terisi → mode edit. */
   editing: Transaction | null;
   onClose: () => void;
 }
@@ -38,7 +37,6 @@ export function TransactionModal({ open, editing, onClose }: Props) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  // Reset / isi form setiap kali modal dibuka.
   useEffect(() => {
     if (!open) return;
     setError("");
@@ -61,7 +59,6 @@ export function TransactionModal({ open, editing, onClose }: Props) {
 
   const categories = type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
 
-  /** Saat berganti tipe, pastikan kategori valid untuk tipe tersebut. */
   const switchType = (t: TransactionType) => {
     setType(t);
     const valid = t === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
@@ -75,7 +72,6 @@ export function TransactionModal({ open, editing, onClose }: Props) {
       setError("Nominal harus lebih dari 0.");
       return;
     }
-    // Validasi datetime — cegah nilai kosong/tak valid tersimpan ("Invalid date").
     let finalDate = date ? date.slice(0, 16).replace(" ", "T") : "";
     if (!finalDate || Number.isNaN(new Date(finalDate).getTime())) {
       finalDate = nowLocalInput();
@@ -90,41 +86,44 @@ export function TransactionModal({ open, editing, onClose }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-6">
-      {/* overlay — gelap + blur khas iOS sheet */}
-      <div className="absolute inset-0 bg-black/35 backdrop-blur-md" onClick={onClose} aria-hidden />
+      <div className="absolute inset-0 bg-carbon/60" onClick={onClose} aria-hidden />
 
-      {/* Sheet liquid glass: bening di mobile (sheet), mengambang di desktop */}
-      <div className="glass-card relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white/78 p-6 shadow-glass-lg saturate-150 thin-scrollbar sm:rounded-3xl">
-        <button
-          onClick={onClose}
-          className="glass-pill absolute right-4 top-4 grid h-9 w-9 place-items-center !shadow-none text-ink hover:bg-white/80"
-          aria-label="Tutup"
-        >
-          <X size={16} />
-        </button>
+      <div className="glass-card relative max-h-[92vh] w-full max-w-md overflow-y-auto !rounded-t-[6px] thin-scrollbar sm:!rounded-[6px]">
+        {/* Kepala carbon. */}
+        <div className="carbon-slab halftone sticky top-0 z-10 !rounded-none flex items-center justify-between border-x-0 border-t-0 px-4 py-3">
+          <div>
+            <h2 className="text-xs font-black uppercase tracking-chrome text-white">
+              {editing ? "Edit Transaksi" : "Tambah Transaksi"}
+            </h2>
+            <p className="text-[10px] text-palesky/80">
+              Data tersimpan otomatis{" "}
+              {useFinanceStore.getState().userId ? "ke cloud & lokal" : "secara lokal"}.
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            className="grid h-7 w-7 place-items-center rounded-[2px] border border-hairline bg-white text-ink shadow-chip hover:bg-palesky"
+            aria-label="Tutup"
+          >
+            <X size={14} />
+          </button>
+        </div>
 
-        <h2 className="text-lg font-semibold text-ink">
-          {editing ? "Edit Transaksi" : "Tambah Transaksi"}
-        </h2>
-        <p className="mb-5 mt-0.5 text-xs text-muted-ink">
-          Data tersimpan otomatis {useFinanceStore.getState().userId ? "ke cloud & lokal" : "secara lokal"}.
-        </p>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Toggle tipe */}
-          <div className="grid grid-cols-2 gap-2 rounded-xl bg-white/50 p-1.5">
+        <form onSubmit={handleSubmit} className="space-y-4 p-4">
+          {/* Toggle tipe. */}
+          <div className="chrome-inset grid grid-cols-2 gap-1 !rounded-[2px] !p-1">
             {(["expense", "income"] as const).map((t) => (
               <button
                 key={t}
                 type="button"
                 onClick={() => switchType(t)}
                 className={cn(
-                  "rounded-lg py-2.5 text-sm font-semibold transition-all",
+                  "rounded-[2px] py-2 text-[11px] font-bold uppercase tracking-chrome transition-all",
                   type === t
                     ? t === "income"
-                      ? "bg-income text-white shadow"
-                      : "bg-expense text-white shadow"
-                    : "text-muted-ink hover:text-black"
+                      ? "border border-indigo bg-indigo text-white shadow-chip"
+                      : "border border-black bg-carbon text-white shadow-chip"
+                    : "text-indigo hover:bg-white/60"
                 )}
               >
                 {t === "income" ? "Pemasukan" : "Pengeluaran"}
@@ -132,27 +131,27 @@ export function TransactionModal({ open, editing, onClose }: Props) {
             ))}
           </div>
 
-          {/* Nominal */}
+          {/* Nominal. */}
           <div>
             <Label>Nominal (Rupiah)</Label>
             <div className="relative">
-              <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted-ink">
+              <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-muted-ink">
                 Rp
               </span>
               <Input
                 inputMode="numeric"
                 placeholder="0"
-                className="font-data pl-9 font-semibold tabular-nums"
+                className="pl-8 font-bold tabular-nums"
                 value={amount ? Number(amount.replace(/[^\d]/g, "")).toLocaleString("id-ID") : ""}
                 onChange={(e) => setAmount(e.target.value.replace(/[^\d]/g, ""))}
               />
             </div>
           </div>
 
-          {/* Kategori */}
+          {/* Kategori. */}
           <div>
             <Label>Kategori</Label>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5">
               {categories.map((c) => {
                 const info = CATEGORY_MAP[c];
                 const active = category === c;
@@ -162,14 +161,13 @@ export function TransactionModal({ open, editing, onClose }: Props) {
                     type="button"
                     onClick={() => setCategory(c)}
                     className={cn(
-                      "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all active:scale-[0.97]",
+                      "flex items-center gap-1.5 rounded-[2px] border px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-chrome transition-all active:translate-y-px",
                       active
-                        ? "border-transparent text-white shadow-glass"
-                        : "border-white/70 bg-white/70 text-ink/60 backdrop-blur-md hover:bg-white"
+                        ? "border-[#b57f1d] bg-amber text-carbon shadow-chip"
+                        : "border-hairline bg-white text-indigo hover:bg-palesky"
                     )}
-                    style={active ? { backgroundColor: info.color } : undefined}
                   >
-                    <info.icon size={14} strokeWidth={2.2} style={{ color: active ? "#fff" : info.color }} />
+                    <info.icon size={13} strokeWidth={2.2} />
                     {info.label}
                   </button>
                 );
@@ -177,13 +175,13 @@ export function TransactionModal({ open, editing, onClose }: Props) {
             </div>
           </div>
 
-          {/* Tanggal + Waktu + Catatan */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2">
+          {/* Tanggal + catatan. */}
+          <div className="grid grid-cols-1 gap-4">
+            <div>
               <Label>Tanggal &amp; Waktu</Label>
               <Input type="datetime-local" value={date} onChange={(e) => setDate(e.target.value)} required />
             </div>
-            <div className="sm:col-span-2">
+            <div>
               <Label>Catatan</Label>
               <Input
                 placeholder="cth: Makan siang"
@@ -194,13 +192,13 @@ export function TransactionModal({ open, editing, onClose }: Props) {
             </div>
           </div>
 
-          {error && <p className="text-xs font-semibold text-expense">{error}</p>}
+          {error && <p className="text-[11px] font-bold text-expense">{error}</p>}
 
           <div className="flex gap-3 pt-2">
             <Button type="button" variant="outline" className="flex-1" onClick={onClose}>
               Batal
             </Button>
-            <Button type="submit" className="flex-1" disabled={saving}>
+            <Button variant="submit" type="submit" className="flex-1" disabled={saving}>
               {saving ? "Menyimpan…" : editing ? "Simpan Perubahan" : "Tambah Transaksi"}
             </Button>
           </div>

@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Grafik Cashflow 30 hari terakhir (recharts): batang pemasukan vs pengeluaran.
- * Saat mode privasi aktif, label sumbu Y dan nilai tooltip disamarkan menjadi
- * "Rp •••••" — data grafik (bentuk batang) tidak diubah, hanya tampilan angkanya.
+ * Grafik Cashflow 30 hari terakhir (recharts) dalam pelat chrome.
+ * Batang: pemasukan chrome-indigo, pengeluaran carbon. Mode privasi
+ * menyamarkan label sumbu Y & tooltip menjadi "Rp •••••".
  */
 import {
   ResponsiveContainer,
@@ -22,48 +22,47 @@ import type { DayPoint } from "@/lib/selectors";
 
 const PRIVACY_MASK = "Rp •••••";
 
+const tooltipStyle: React.CSSProperties = {
+  borderRadius: 2,
+  border: "1px solid #3d4f97",
+  background: "#ffffff",
+  boxShadow: "0 2px 0 rgba(61,79,151,0.55)",
+  fontSize: 11,
+  fontFamily: "Arial, Helvetica, sans-serif",
+};
+
 export function CashflowChart({ data }: { data: DayPoint[] }) {
   const { isPrivacyMode } = usePrivacy();
 
   return (
-    <Card className="h-full">
-      <div className="mb-4 flex items-center justify-between">
-        <div>
-          <h2 className="text-base font-semibold text-ink">Arus Kas</h2>
-          <p className="text-xs text-muted-ink">Tren harian · 30 hari terakhir</p>
-        </div>
-        <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-          Harian
-        </span>
+    <Card className="h-full !p-0 overflow-hidden">
+      <div className="chrome-label-bar">
+        <span>≡ Arus Kas Harian</span>
+        <span className="text-indigo">30 hari terakhir</span>
       </div>
 
-      <div className="h-64 w-full sm:h-72">
+      <div className="h-64 w-full p-3 sm:h-72">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 4, right: 4, left: -8, bottom: 0 }}>
-            <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#00000010" />
+            <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#5a5f8c55" />
             <XAxis
               dataKey="label"
-              tick={{ fontSize: 11, fill: "#151516", opacity: 0.5, fontFamily: "var(--font-data)" }}
-              axisLine={false}
+              tick={{ fontSize: 10, fill: "#3d4f97", fontFamily: "Arial, Helvetica, sans-serif" }}
+              axisLine={{ stroke: "#3d4f97" }}
               tickLine={false}
               interval="preserveStartEnd"
               minTickGap={24}
             />
             <YAxis
               tickFormatter={(v: number) => (isPrivacyMode ? PRIVACY_MASK : formatIDR(v))}
-              tick={{ fontSize: 11, fill: "#151516", opacity: 0.5, fontFamily: "var(--font-data)" }}
+              tick={{ fontSize: 10, fill: "#3d4f97", fontFamily: "Arial, Helvetica, sans-serif" }}
               axisLine={false}
               tickLine={false}
               width={64}
             />
             <Tooltip
-              cursor={{ fill: "#2141E008" }}
-              contentStyle={{
-                borderRadius: 12,
-                border: "none",
-                boxShadow: "0 8px 24px rgba(0,0,0,.12)",
-                fontSize: 12,
-              }}
+              cursor={{ fill: "#9fbee733" }}
+              contentStyle={tooltipStyle}
               formatter={(value, name) => [
                 isPrivacyMode ? PRIVACY_MASK : formatIDR(Number(value)),
                 name === "income" ? "Pemasukan" : "Pengeluaran",
@@ -72,15 +71,15 @@ export function CashflowChart({ data }: { data: DayPoint[] }) {
             />
             <Legend
               formatter={(value) => (
-                <span className="text-xs font-medium text-ink">
+                <span style={{ fontSize: 11, fontWeight: 700, color: "#21242e", textTransform: "uppercase", letterSpacing: 0.5 }}>
                   {value === "income" ? "Pemasukan" : "Pengeluaran"}
                 </span>
               )}
               iconType="circle"
               iconSize={8}
             />
-            <Bar dataKey="income" fill="#4FB279" radius={[4, 4, 0, 0]} maxBarSize={10} />
-            <Bar dataKey="expense" fill="#D3534C" radius={[4, 4, 0, 0]} maxBarSize={10} />
+            <Bar dataKey="income" fill="#3d4f97" maxBarSize={10} />
+            <Bar dataKey="expense" fill="#21242e" maxBarSize={10} />
           </BarChart>
         </ResponsiveContainer>
       </div>

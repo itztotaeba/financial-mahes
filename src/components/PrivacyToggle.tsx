@@ -1,12 +1,9 @@
 "use client";
 
 /**
- * PrivacyToggle — tombol 👁️ (tampil) / 🙈 (sembunyi) di header untuk
- * menyembunyikan/menampilkan seluruh angka uang. Gaya mengikuti tombol ikon
- * bulat yang sudah ada di Header (kaca minimalis, active:scale-95, transisi halus).
- *
- * Tombol baru dirender setelah preferensi localStorage terbaca (`ready`)
- * supaya ikon tidak berkedip saat halaman dimuat dalam mode privasi.
+ * PrivacyToggle — chip chrome 👁️ / 🙈 untuk menyembunyikan/menampilkan
+ * seluruh angka uang. Dirender setelah preferensi localStorage terbaca
+ * (`ready`) supaya ikon tidak berkedip saat dimuat dalam mode privasi.
  */
 import { usePrivacy } from "@/contexts/PrivacyContext";
 import { cn } from "@/lib/utils";
@@ -15,8 +12,7 @@ export function PrivacyToggle({ className }: { className?: string }) {
   const { isPrivacyMode, ready, togglePrivacyMode } = usePrivacy();
 
   if (!ready) {
-    // Placeholder seukuran tombol — mencegah layout shift saat preferensi dibaca.
-    return <span className="h-9 w-9 shrink-0" aria-hidden />;
+    return <span className="h-7 w-7 shrink-0" aria-hidden />;
   }
 
   return (
@@ -27,17 +23,16 @@ export function PrivacyToggle({ className }: { className?: string }) {
       title={isPrivacyMode ? "Tampilkan angka" : "Sembunyikan angka"}
       aria-label={isPrivacyMode ? "Tampilkan angka" : "Sembunyikan angka"}
       className={cn(
-        "grid h-9 w-9 shrink-0 place-items-center rounded-full border transition-all duration-200 active:scale-95",
+        "grid h-7 w-7 shrink-0 place-items-center rounded-[2px] border shadow-chip transition-all active:translate-y-px",
         isPrivacyMode
-          ? "border-primary/40 bg-primary/15 text-primary shadow-glass"
-          : "border-white/60 bg-white/70 text-ink shadow-glass hover:bg-white",
+          ? "border-[#b57f1d] bg-amber text-carbon"
+          : "border-hairline bg-white text-ink hover:bg-palesky",
         className
       )}
     >
-      {/* Transisi halus pergantian status (emoji 👁️ tampil / 🙈 sembunyi) */}
       <span
         key={String(isPrivacyMode)}
-        className="animate-privacy-toggle grid place-items-center text-base leading-none"
+        className="animate-privacy-toggle grid place-items-center text-sm leading-none"
         aria-hidden
       >
         {isPrivacyMode ? "🙈" : "👁️"}
